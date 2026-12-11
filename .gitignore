@@ -1,0 +1,20 @@
+build/
+*.partial
+xcuserdata/
+.DS_Store
+PhotosTracker.xcodeproj/
+
+__pycache__/
+
+# Signing and App Store Connect secrets: never commit
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+.env
+*.key
+*.pem
+
+Config/Local.xcconfig
+

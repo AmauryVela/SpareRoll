@@ -1,0 +1,23 @@
+name: CI
+
+# Manual only for now; switch the triggers to pull_request and push on main when ready.
+on: workflow_dispatch
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/lint.sh
+
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      # Unit tests use a throwaway DB and need no Photos access. CI has no signing certificate, so sign ad hoc.
+      - run: scripts/test.sh CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=

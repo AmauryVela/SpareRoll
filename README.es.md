@@ -1,0 +1,36 @@
+# Spare Roll
+
+Spare Roll es una app de macOS que respalda los originales de tu biblioteca de Fotos (iCloud) en un disco, NAS o carpeta tuya, un archivo por elemento, y recuerda qué ya está guardado. El respaldo nunca borra nada de Fotos.
+
+Capturas de pantalla próximamente.
+
+## Requisitos
+
+- macOS 15 o superior.
+- Versión de descarga directa: [osxphotos](https://github.com/RhetTbull/osxphotos), instalado con `pipx install osxphotos`.
+- Permisos: **Fotos** (para descargar los originales de iCloud), **Acceso total al disco** (solo en la versión de descarga directa, osxphotos lee la base de Fotos) y **Automatización** (para copiar título, descripción y palabras clave al reemplazar por JPEG).
+
+## Instalación
+
+Descarga el último DMG desde [Releases](https://github.com/AmauryVela/SpareRoll/releases/latest), ábrelo y arrastra Spare Roll a Aplicaciones.
+
+## Compilar desde el código
+
+```
+brew install xcodegen
+xcodegen generate
+scripts/test.sh
+scripts/lint.sh
+```
+
+## Privacidad
+
+Spare Roll no recopila datos ni usa analíticas. Todo se queda en tu Mac y en el destino de respaldo que elijas. El único tráfico de red es opcional: tu propio servidor Immich. El servidor MCP está desactivado por defecto.
+
+## Desinstalar
+
+Cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados no se tocan. Su lista y registros están en `~/Library/Application Support/PhotosTracker` y `~/Library/Logs/PhotosTracker`.
+
+## Contribuir y licencia
+
+Ver [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Licencia [MIT](LICENSE).

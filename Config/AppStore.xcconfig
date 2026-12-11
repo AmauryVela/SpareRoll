@@ -1,0 +1,8 @@
+// Mac App Store build: personal signing team comes from Config/Local.xcconfig (gitignored).
+#include? "Local.xcconfig"
+// Mac App Store build: sandboxed, with the features the sandbox forbids compiled out.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) APP_STORE
+ENABLE_APP_SANDBOX = YES
+CODE_SIGN_ENTITLEMENTS = Config/AppStore.entitlements
+// Nothing in this build runs Python or shell scripts (the sandbox can't, and review rejects bundled interpreters' scripts): leave scripts/ out of Resources.
+EXCLUDED_SOURCE_FILE_NAMES = *.py *.sh

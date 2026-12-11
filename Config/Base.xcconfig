@@ -1,0 +1,2 @@
+// Your own signing team lives in Config/Local.xcconfig (gitignored; copy Local.xcconfig.example). Optional include: builds without it sign ad hoc.
+#include? "Local.xcconfig"

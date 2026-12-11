@@ -1,0 +1,61 @@
+name: PhotosTracker
+options:
+  bundleIdPrefix: com.amauryvela
+  developmentLanguage: en
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+targets:
+  PhotosTracker:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      - path: scripts
+        buildPhase: resources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Spare Roll
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: "0.83"
+        CFBundleVersion: "78"
+        NSPhotoLibraryUsageDescription: To download from iCloud and back up your photos and videos to the backup location.
+        NSAppleEventsUsageDescription: To copy a photo's title, caption and keywords when it is replaced with its JPEG.
+        NSLocalNetworkUsageDescription: To update your albums on your Immich server over your home network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        LSApplicationCategoryType: public.app-category.photography
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.PhotosTracker
+        SWIFT_EMIT_LOC_STRINGS: YES  # lets Xcode extract every String(localized:) and SwiftUI literal into Localizable.xcstrings
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_IDENTITY: Apple Development
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.PhotosTracker.debug  # tests host the Debug app: its own defaults domain, never the installed app's
+  PhotosTrackerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: PhotosTracker
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+# Extra build configuration for the Mac App Store build (xcodebuild -configuration Release-AppStore). Settings in Config/AppStore.xcconfig.
+configs:
+  Debug: debug
+  Release: release
+  Release-AppStore: release
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+  Release-AppStore: Config/AppStore.xcconfig
