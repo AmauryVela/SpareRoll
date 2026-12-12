@@ -4,9 +4,15 @@ Spare Roll reads your Photos library, writes files to a backup location you choo
 
 ## Reporting a vulnerability
 
-Report it privately with GitHub's **Report a vulnerability** button (Security tab → Advisories). Please don't open a public issue.
+Report it privately at https://github.com/AmauryVela/SpareRoll/security/advisories/new (the **Report a vulnerability** button in the Security tab). Please don't open a public issue.
 
 Include what you found, how to reproduce it, the Spare Roll and macOS versions, and the impact you see. You'll get a reply within 7 days. Once a fix ships in a release, the advisory is published with credit, unless you prefer not to be named.
+
+## Disclosure timeline
+
+1. Acknowledgment within 7 days of your report.
+2. Assessment and a fix plan within 30 days, shared with you in the advisory.
+3. Fixed release, then the advisory and a CVE (if warranted) are published. We aim to disclose within 90 days of the report, sooner once a fix ships. Please keep the issue private until then.
 
 ## Supported versions
 
