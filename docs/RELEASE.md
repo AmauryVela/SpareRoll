@@ -41,7 +41,7 @@ Follow the Publish steps in the site repo's README. The privacy and support URLs
 ## Release the Developer ID download (channel A)
 
 1. Everything merged to `main`, version bumped (see Versioning in `.github/CONTRIBUTING.md`), `scripts/lint.sh` and `scripts/test.sh` green.
-2. Build from the public tree only, never from the development checkout: the DMG must be built from the exact source the public repo shows. Sync and push the public repo first (the sync steps are in `docs/PUBLIC-SYNC.md`), then work in a clean checkout of it. Run `xcodegen generate` and `xcodebuild -resolvePackageDependencies -project SpareRoll.xcodeproj -scheme SpareRoll` there once, so Sparkle and its signing tools resolve in that tree too. See the plan first, from that checkout:
+2. Build from the public tree only, never from the development checkout: the DMG must be built from the exact source the public repo shows. Push the public repo first, then work in a clean checkout of it. Run `xcodegen generate` and `xcodebuild -resolvePackageDependencies -project SpareRoll.xcodeproj -scheme SpareRoll` there once, so Sparkle and its signing tools resolve in that tree too. See the plan first, from that checkout:
    ```
    TEAM_ID=<TEAM_ID> NOTARY_PROFILE=spareroll-notary scripts/release.sh --dry-run
    ```
