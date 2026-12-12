@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 @MainActor
 final class RawDetectionTests: XCTestCase {
@@ -32,5 +32,11 @@ final class RawDetectionTests: XCTestCase {
         XCTAssertFalse(shouldExplainRaw(count: 0, seen: false, blocked: false))
         XCTAssertFalse(shouldExplainRaw(count: 3, seen: true, blocked: false))
         XCTAssertFalse(shouldExplainRaw(count: 3, seen: false, blocked: true))
+    }
+
+    func testDecideLaterShowsTheSheetAgainNextLaunchKeepBothDoesNot() {
+        XCTAssertTrue(shouldExplainRaw(count: 3, seen: true, later: true, blocked: false))
+        XCTAssertFalse(shouldExplainRaw(count: 3, seen: true, later: false, blocked: false))
+        XCTAssertFalse(shouldExplainRaw(count: 3, seen: true, later: true, shownThisLaunch: true, blocked: false))
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 @MainActor
 final class SettingsTabsTests: XCTestCase {

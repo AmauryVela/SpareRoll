@@ -6,3 +6,5 @@ ENABLE_APP_SANDBOX = YES
 CODE_SIGN_ENTITLEMENTS = Config/AppStore.entitlements
 // Nothing in this build runs Python or shell scripts (the sandbox can't, and review rejects bundled interpreters' scripts): leave scripts/ out of Resources.
 EXCLUDED_SOURCE_FILE_NAMES = *.py *.sh
+// Sparkle (auto-update) is Developer ID only: the code is behind #if !APP_STORE, so drop the then-unused framework link; project.yml's script removes the embedded copy.
+OTHER_LDFLAGS = $(inherited) -Wl,-dead_strip_dylibs

@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ScopeTests: XCTestCase {
     func item(_ id: String, albums: [String]? = nil, fav: Bool? = nil, shot: Bool? = nil, shared: Bool? = nil, kinds: [String]? = nil, hidden: Bool? = nil, type: String = "photo") -> Item {

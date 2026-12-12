@@ -3,7 +3,7 @@ import Photos
 /// The PhotoKit half of the scan (docs/PHOTOKIT-PARITY.md): reads the library into `ScanAsset`s for `PhotoKitMapping.swift`.
 /// It never asks for Photos access itself (the onboarding step and the "Allow Photos Access" fix button do) and never writes the DB.
 enum PhotoKitScan {
-    /// `defaults write com.amauryvela.PhotosTracker photoKitParity -bool true`, then launch: one report, key reset to false.
+    /// `defaults write com.amauryvela.SpareRoll photoKitParity -bool true`, then launch: one report, key reset to false.
     static let parityKey = "photoKitParity"
 
     struct Failure: LocalizedError { let errorDescription: String? }

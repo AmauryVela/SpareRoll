@@ -1,6 +1,6 @@
 import CryptoKit
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 /// The safety net for the Swift ports of the DB commands: every command runs twice on identical throwaway copies, once
 /// through scripts/photos_tracker.py and once through `TrackerCommands`, and the DBs, the files on disk, the exit codes

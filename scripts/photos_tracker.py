@@ -21,14 +21,14 @@ import sys
 DEFAULT_EXPORT_DEST = "/Volumes/Backup"
 
 # Production DB. Only the installed app (and you, by hand) should ever use it.
-PROD_DB_PATH = os.path.expanduser("~/Library/Application Support/PhotosTracker/heavy_photos_db.json")
+PROD_DB_PATH = os.path.expanduser("~/Library/Application Support/SpareRoll/heavy_photos_db.json")
 # Tests point PHOTOS_TRACKER_DB at a throwaway DB so they never touch production.
 DB_PATH = os.environ.get("PHOTOS_TRACKER_DB") or PROD_DB_PATH
 # After every production save: latest copy + one per day (last 14) in iCloud Drive, in case the Mac's copy is lost or damaged.
 ICLOUD_BACKUP_DIR = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/Photos Tracker")
 ICLOUD_KEEP_DAILY = 14
 ICLOUD_MIN_INTERVAL_S = 600  # at most one copy per 10 min: with the whole library the DB is large and exports save it constantly
-VERIFY_LOG_DIR = os.environ.get("PHOTOS_TRACKER_LOG_DIR") or os.path.expanduser("~/Library/Logs/PhotosTracker")  # tests use a temp folder
+VERIFY_LOG_DIR = os.environ.get("PHOTOS_TRACKER_LOG_DIR") or os.path.expanduser("~/Library/Logs/SpareRoll")  # tests use a temp folder
 MEDIA_EXTENSIONS = {"jpg", "jpeg", "heic", "heif", "png", "gif", "tif", "tiff", "webp", "raf", "arw", "dng", "cr2", "cr3", "nef", "orf", "rw2",
                     "mov", "mp4", "m4v", "avi", "3gp", "mts", "mpg"}
 RAW_EXTENSIONS = {"raf", "arw", "cr2", "cr3", "nef", "dng", "orf", "rw2", "raw", "srw", "pef"}

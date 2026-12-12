@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ScanGuardTests: XCTestCase {
     /// A scan saves the whole DB, so it must refuse while any other DB writer runs or its save erases that writer's records.

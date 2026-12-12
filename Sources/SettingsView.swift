@@ -20,6 +20,7 @@ struct SettingsView: View {
     @AppStorage(maxConcurrentExportsKey) private var filesAtOnce = 3
     @AppStorage(livePhotosSubfolderKey) private var livePhotosSubfolder = true
     @AppStorage(rawPairsFolderKey) private var rawFolder = ""
+    @AppStorage(rawChoiceKey) private var rawChoice = "both"
     @AppStorage(exportRootKey) private var exportDest = defaultExportRoot
     @AppStorage(immichURLKey) private var immichURL = ""
     @AppStorage(immichRootKey) private var immichRoot = ""
@@ -96,6 +97,9 @@ struct SettingsView: View {
                     .onChange(of: loginItem) { _, on in launchAtLogin = on; loginItem = launchAtLogin }
                 note("Closing the window keeps the app running in the menu bar, and the Dock icon shows only while the window is open.")
             }
+            #if !APP_STORE
+            UpdatesSection()
+            #endif
             Section("Language") {
                 Picker("Language", selection: $language) {
                     Text("Same as macOS").tag("")
@@ -133,8 +137,12 @@ struct SettingsView: View {
                 LabeledContent("Backup Location") {
                     HStack {
                         Text(exportDest).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
-                        Button("Change Backup Location…", action: chooseExportRoot).disabled(store.renameBlocked)
                     }
+                }
+                HStack {
+                    Spacer()
+                    Button("Show in Finder") { NSWorkspace.shared.open(URL(fileURLWithPath: exportDest, isDirectory: true)) }
+                    Button("Change Backup Location…", action: chooseExportRoot).buttonStyle(.borderedProminent).disabled(store.renameBlocked)
                 }
                 if store.copying {
                     HStack {
@@ -144,19 +152,23 @@ struct SettingsView: View {
                         Button("Cancel") { store.cancelCopy() }
                     }
                 }
-                note("\(destinationInfo). Changing it copies what the new disk lacks, then points the app at it. The old disk is not changed.")
+                note("\(destinationInfo). Changing it copies what the new disk lacks.")
             }
             Section("What to back up") {
-                check("Whole library", "On", wholeLibrary)
-                TextField("Videos from (MB)", value: $minVideoMB, format: .number).disabled(wholeLibrary.wrappedValue)
-                TextField("Photos from (MB)", value: $minPhotoMB, format: .number).disabled(wholeLibrary.wrappedValue)
-                note("Tracks every photo and video so everything can be backed up. The list can get very large.")
-                note("0 = all. RAW files are always included. Applies on the next scan.")
+                Picker("What to Back Up", selection: wholeLibrary) {
+                    Text("All originals").tag(true)
+                    Text("Only larger files").tag(false)
+                }
+                if !wholeLibrary.wrappedValue {
+                    Stepper("Photos over \(minPhotoMB) MB", value: $minPhotoMB, in: 0...10_000)
+                    Stepper("Videos over \(minVideoMB) MB", value: $minVideoMB, in: 0...10_000)
+                }
+                note("RAW files are always included. Applies on the next scan.")
                 Picker("Scan automatically every", selection: $autoSyncHoursSetting) {
                     Text("Off").tag(0)
                     ForEach([1, 3, 6, 12, 24], id: \.self) { Text("\($0) h").tag($0) }
                 }
-                note("Scans the Photos library while the app is open. It waits while a backup or another task is running.")
+                note("Scans the Photos library while the app is open.")
             }
             Section("Schedule") {
                 check("Back Up Automatically", "On", $autoBackup)
@@ -169,16 +181,23 @@ struct SettingsView: View {
                 }.disabled(!autoBackup)
                 check("Power", "Only when connected to power", $onlyOnPower).disabled(!autoBackup)
                 check("Time Machine", "Wait while Time Machine is backing up", $waitTimeMachine).disabled(!autoBackup)
-                note("Whenever the Mac is awake: scans Photos, then backs up everything that is waiting, one file at a time while the window is closed. It never replaces, deletes or trashes anything. You are notified only if files fail or the backup location can't be reached for 3 days.")
+                note("Automatic backups never replace or delete anything.")
             }
             Section("Files") {
                 Picker("Live Photos", selection: $livePhotosSubfolder) {
                     Text("In a “Live Photos” subfolder").tag(true)
                     Text("With the other photos").tag(false)
                 }
-                note("A Live Photo is backed up as two files with the same name: the photo and its short video. Importing both together brings it back as one Live Photo. Applies to new backups; files already backed up stay where they are.")
+                note("A Live Photo is backed up as two files with the same name: the photo and its short video.")
                 if store.hasRaw {
-                    LabeledContent("RAW + JPEG") {
+                    Picker("RAW + JPEG", selection: $rawChoice) {
+                        Text("Keep both in Photos, back up both").tag("both")
+                        Text("Decide later").tag("later")
+                    }
+                    // "Decide later" means the next launch, not a sheet popping up mid-session.
+                    .onChange(of: rawChoice) { _, _ in store.rawExplainerShown = true }
+                    note("\(store.rawCount) RAW photos found")
+                    LabeledContent("RAW Folder") {
                         HStack {
                             Text(rawFolder.isEmpty ? String(localized: "With the other photos") : rawFolder)
                                 .lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
@@ -189,13 +208,11 @@ struct SettingsView: View {
                             if !rawFolder.isEmpty { Button("Reset") { rawFolder = "" } }
                         }
                     }
-                    note("A RAW + JPEG photo is backed up as both files with the same name (PHOTO1.JPG + PHOTO1.ARW). Pick another folder, even on another disk, to keep them apart. Applies to new backups.")
-                    LabeledContent("RAW status") { Text("\(store.rawCount) RAW photos found").foregroundStyle(.secondary) }
-                    note("Back Up saves both the RAW and the JPEG. Replace with JPEG (right-click a photo) can free iCloud space: the JPEG stays in Photos and the RAW stays on your backup. Nothing changes until you choose.")
+                    note("A RAW + JPEG photo is backed up as both files with the same name (PHOTO1.JPG + PHOTO1.ARW).")
                 }
                 #if !APP_STORE
                 check("Network", "Offer to switch to a faster connection", $offerFasterLink)
-                note("When the backup location is a network share connected over Wi-Fi and a wired connection to the same server is available, asks to mount the share again over the wired one. The queue pauses meanwhile.")
+                note("Asks to reconnect a network share over a wired connection when one is available.")
                 #endif
             }
         }
@@ -210,6 +227,7 @@ struct SettingsView: View {
                 Text("Immich is optional. Once connected, Spare Roll can keep Immich's albums and favorites in step with Photos. It never changes your backup files.")
             } actions: {
                 Button("Set Up Immich…") { immichSetUp = true }.buttonStyle(.borderedProminent)
+                Button("What does Update Immich do?") { immichInfo = true }.buttonStyle(.link)
             }
         } else {
             immichForm
@@ -222,13 +240,21 @@ struct SettingsView: View {
                 TextField("Server URL", text: $immichURL, prompt: Text(verbatim: "http://nas.local:2283"))
                 SecureField("API key", text: $immichKey).onSubmit { setImmichAPIKey(immichKey) }
                 TextField("Path in Immich", text: $immichRoot, prompt: Text(verbatim: exportDest))
-                note("Where Immich sees the backup location, if its path differs (for example /mnt/library). Empty = the same path. The API key is kept in the Keychain.")
+                note("Where Immich sees the backup location, if its path differs (for example /mnt/library).")
+            }
+            Section("Permissions") {
+                LabeledContent("API key") {
+                    Button("Copy Required Permissions") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(immichPermissions, forType: .string)
+                    }
+                }
             }
             Section("Update Immich") {
                 check("Media Type Tags", "Also tag photos by media type (Selfies, Live Photos, Portrait…)", $immichMediaTags)
-                note("Tags are top-level, named like Photos' media types (Selfies, RAW…). A tag you already have with the same name is reused, so its photos are kept in sync with Photos too. Turning it off stops updating the tags; it never removes them.")
+                note("Tags are top-level, named like Photos' media types (Selfies, RAW…).")
                 check("Deleted Photos", "Tag photos deleted from Photos as “Deleted from Photos”", $immichDeletedTag)
-                note("A top-level tag on photos backed up and then deleted from Photos (not the ones in the backup trash, nor replaced originals). It is removed if the photo comes back to Photos. Turning it off stops updating the tag; it never removes it.")
+                note("A top-level tag on photos backed up and then deleted from Photos.")
                 check("After Each Backup", "Update Immich after each backup", $immichAutoSync)
                     .disabled(!immichConfigured(url: immichURL, keyStored: !immichKey.isEmpty))
                     .help("Scans the Immich library, then updates ~2 min later (once more after 10 if files are missing). Silent. Scan needs library.read and library.update.")
@@ -248,7 +274,18 @@ struct SettingsView: View {
                 if let result = store.immichResult, !store.immichSyncing {
                     Text(result).font(.caption).textSelection(.enabled)
                 }
-                note("Creates each iCloud album in Immich and adds its backed-up photos. It never removes anything, and a same-name album already in Immich just gets the photos added. Run it again after backing up or after Immich scans new files.")
+                note("Creates each iCloud album in Immich and adds its backed-up photos.")
+            }
+            Section("Connection") {
+                Button("Disconnect Immich", role: .destructive) {
+                    guard confirm(String(localized: "Disconnect Immich?"),
+                                  String(localized: "The saved API key is removed from this Mac and must be pasted again to reconnect."),
+                                  String(localized: "Disconnect")) else { return }
+                    immichURL = ""; immichRoot = ""; immichKey = ""
+                    setImmichAPIKey("")
+                    immichSetUp = false
+                }
+                .disabled(store.immichSyncing)
             }
         }
         .formStyle(.grouped)
@@ -259,17 +296,18 @@ struct SettingsView: View {
     private var advanced: some View {
         Form {
             Section("Transfers") {
-                LabeledContent("Files at Once") {
-                    Stepper(value: $filesAtOnce, in: 1...8) { Text(verbatim: "\(min(max(filesAtOnce, 1), 8))") }
+                // An older saved value (the default was 3) stays visible as its own stop until the user picks another.
+                Picker("Simultaneous Copies", selection: Binding(get: { min(max(filesAtOnce, 1), 8) }, set: { filesAtOnce = $0 })) {
+                    ForEach(Set([1, 2, 4, 8, min(max(filesAtOnce, 1), 8)]).sorted(), id: \.self) { Text("\($0) files").tag($0) }
                 }
-                note("How many files download from iCloud and copy to the backup location at the same time. More can be faster, but a busy network disk or little free space on your Mac can slow it down. A change applies the next time the queue starts another file.")
+                note("How many files download from iCloud and copy to the backup location at the same time.")
                 check("Retry", "Retry automatically if iCloud fails", $autoRetry)
-                note("If iCloud refuses a download, the queue waits and retries that file up to 3 times (30, 60 and 90 s) instead of marking it failed. Off: it fails at once and you retry it with “Retry Failed”.")
+                note("If iCloud refuses a download, the queue waits and retries that file up to 3 times.")
             }
             #if !APP_STORE
             Section("MCP Server") {
                 check("MCP Server", "Allow the MCP server", $mcpEnabled)
-                note("Lets Claude or another MCP client on this Mac read your backup status and pause or resume the backup queue you started, through a private local socket. Off: the MCP server returns nothing and the app does not listen.")
+                note("Lets an MCP client on this Mac read your backup status and pause or resume the queue.")
             }
             #endif
             Section("Support") {
@@ -280,11 +318,11 @@ struct SettingsView: View {
                             .disabled(!FileManager.default.fileExists(atPath: errorLogURL.path))
                     }
                 }
-                note("Copy Diagnostics puts the app version, macOS version, the type and free space of the backup location, and how many items are tracked and backed up on the clipboard. No file names or folder paths.")
+                note("Copies the app and macOS versions and item counts, never file names or folder paths.")
                 #if APP_STORE
-                note("To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list and error log are kept in the app's container folder in ~/Library/Containers; delete that folder to reset. The Photos permission can be removed in System Settings → Privacy & Security.")
+                note("To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched.")
                 #else
-                note("To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list is kept in ~/Library/Application Support/PhotosTracker and its error log in ~/Library/Logs/PhotosTracker; delete those folders to reset. Photos and Full Disk Access permissions can be removed in System Settings → Privacy & Security.")
+                note("To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched.")
                 #endif
             }
         }
@@ -320,9 +358,13 @@ struct SettingsView: View {
             advanced.tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }.tag("advanced")
         }
         .frame(width: 560, height: 520)
+        .scenePadding()
         .onAppear { if tab == "automatic" { tab = "backup" } }  // that tab was folded into Backup
     }
 }
+
+/// Immich API key permissions the app can use, for the "Copy Required Permissions" button.
+private let immichPermissions = "library.read, library.update, album.read, album.create, album.delete, albumAsset.create, albumAsset.delete, asset.read, asset.update, tag.read, tag.create, tag.asset"
 
 /// Kind of backup location, never its name or path, so a pasted report holds nothing personal.
 func locationKind(_ path: String, isNetwork: Bool) -> String {

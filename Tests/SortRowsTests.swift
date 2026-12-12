@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class SortRowsTests: XCTestCase {
     private func item(_ name: String, _ size: Int64, date: String, raw: Int64 = 0) throws -> Item {

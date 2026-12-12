@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class MenuTextTests: XCTestCase {
     private var cal: Calendar { .current }  // the formatters use the current time zone too

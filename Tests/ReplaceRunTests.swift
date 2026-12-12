@@ -2,7 +2,7 @@ import ImageIO
 import Photos
 import UniformTypeIdentifiers
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ReplaceRunTests: XCTestCase {
     func testGateStopBeatsPause() {

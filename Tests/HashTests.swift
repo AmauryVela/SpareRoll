@@ -1,6 +1,6 @@
 import Photos
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class HashTests: XCTestCase {
     func testFileHashMatchesKnownSHA256() throws {

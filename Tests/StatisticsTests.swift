@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class StatisticsTests: XCTestCase {
     private func item(_ json: String) throws -> Item {

@@ -36,6 +36,7 @@ func mediaTags(of item: Item) -> Set<String> {
 }
 
 /// A Debug build (bundle id ending ".debug") has its own Keychain item, so it never reads the installed app's key.
+/// The service name stays "Photos Tracker Immich" after the rename on purpose: the key saved by the old app is found as is, nothing to copy.
 private let keychainItem: [String: Any] = [
     kSecClass as String: kSecClassGenericPassword,
     kSecAttrService as String: "Photos Tracker Immich" + ((Bundle.main.bundleIdentifier ?? "").hasSuffix(".debug") ? ".debug" : ""),

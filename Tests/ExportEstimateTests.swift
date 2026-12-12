@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ExportEstimateTests: XCTestCase {
     let now = Date(timeIntervalSince1970: 10_000)

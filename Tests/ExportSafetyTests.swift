@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ExportSafetyTests: XCTestCase {
     private func tempDir() throws -> URL {

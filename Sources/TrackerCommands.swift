@@ -30,7 +30,7 @@ enum TrackerCommands {
 
     /// Where verify and compare-folder write their reports (the script's VERIFY_LOG_DIR).
     static var defaultLogDir: URL {
-        URL(fileURLWithPath: ProcessInfo.processInfo.environment["PHOTOS_TRACKER_LOG_DIR"] ?? NSHomeDirectory() + "/Library/Logs/PhotosTracker", isDirectory: true)
+        URL(fileURLWithPath: ProcessInfo.processInfo.environment["PHOTOS_TRACKER_LOG_DIR"] ?? launchMigration.logFolder.path, isDirectory: true)
     }
 
     /// Runs `args` ([command, arguments...], no --lang) against the DB at `dbURL`. nil: not a ported command.

@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class GridTests: XCTestCase {
     private func item(_ json: String = "", type: String = "photo") throws -> Item {

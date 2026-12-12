@@ -28,13 +28,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct PhotosTrackerApp: App {
+struct SpareRollApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store: Store
     @AppStorage(showInMenuBarKey) private var showInMenuBar = true
 
     init() {
+        let migration = launchMigration  // first: it copies the old settings before anything reads them
         let store = Store()
+        store.migrationError = migration.error
         _store = State(initialValue: store)
         AppDelegate.store = store
         ItemTable.seedHiddenColumns()
@@ -108,6 +110,12 @@ struct AppCommands: Commands {
     }
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Spare Roll") { AboutPanel.show() }
+            #if !APP_STORE
+            Button("Check for Updates…") { Updates.shared.checkForUpdates() }.disabled(!Updates.enabled)
+            #endif
+        }
         CommandGroup(before: .toolbar) {
             Button("As List") { viewMode = .list }.keyboardShortcut("1")
             Button("As Grid") { viewMode = .grid }.keyboardShortcut("2")

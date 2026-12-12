@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class StatusTextTests: XCTestCase {
     private func item(exported: Bool, inLibrary: Bool) throws -> Item {

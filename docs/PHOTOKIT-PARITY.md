@@ -40,8 +40,8 @@ Cloud-only originals: their resources still report `fileSize` (Photos knows the 
 ## How to run the parity check (once)
 
 1. Quit nothing: do not run it during an export or a sync. Use the installed or a test build that has this code.
-2. `defaults write com.amauryvela.PhotosTracker photoKitParity -bool true`, then launch the app. The key resets itself to false at launch, so it runs once.
-3. Read `~/Library/Logs/PhotosTracker/photokit-parity.txt`: counts by type and kind (DB / scan), ids missing in either direction (Recently Deleted and Shared with You are listed as expected), field mismatches with examples (size, albums, kinds, date, flags), a dry-run of the merge (new / updated / would-be-deleted), and the scan time.
+2. `defaults write com.amauryvela.SpareRoll photoKitParity -bool true`, then launch the app. The key resets itself to false at launch, so it runs once.
+3. Read `~/Library/Logs/SpareRoll/photokit-parity.txt`: counts by type and kind (DB / scan), ids missing in either direction (Recently Deleted and Shared with You are listed as expected), field mismatches with examples (size, albums, kinds, date, flags), a dry-run of the merge (new / updated / would-be-deleted), and the scan time.
 4. If Photos access was never granted the report says so. The scan never asks for it.
 
 The run reads the production DB and Photos, and writes only the report. It does not call the merge on disk.

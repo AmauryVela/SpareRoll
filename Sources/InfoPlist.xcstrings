@@ -84,6 +84,17 @@
           }
         }
       }
+    },
+    "NSHumanReadableCopyright": {
+      "comment": "Copyright (human-readable)",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 Amaury Vela · Licencia MIT"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

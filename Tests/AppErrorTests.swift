@@ -1,6 +1,6 @@
 import Photos
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class AppErrorTests: XCTestCase {
     private struct Case { let error: Error, title: String, fix: AppError.Fix?; var note = "" }

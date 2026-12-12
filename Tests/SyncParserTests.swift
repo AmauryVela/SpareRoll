@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class SyncParserTests: XCTestCase {
     func testParsesScriptOutput() {
@@ -17,8 +17,8 @@ final class VerifyParserTests: XCTestCase {
                        .problem(VerifyProblem(kind: "size", path: "/Volumes/Backup/Videos/IMG_0001.MOV",
                                               detail: "2000100 bytes on the SSD, 2000000 in Photos")))
         XCTAssertEqual(parseVerifyLine("Checked 5/20 files · 1.5MB of 9.0GB"), .progress("5 of 20 files · 1.5MB of 9.0GB"))
-        XCTAssertEqual(parseVerifyLine("Verify complete: 1019 ok, 47 problems. Log: /Users/x/Library/Logs/PhotosTracker/verify-2026-01-02-0304.txt"),
-                       .done(ok: 1019, log: "/Users/x/Library/Logs/PhotosTracker/verify-2026-01-02-0304.txt"))
+        XCTAssertEqual(parseVerifyLine("Verify complete: 1019 ok, 47 problems. Log: /Users/x/Library/Logs/SpareRoll/verify-2026-01-02-0304.txt"),
+                       .done(ok: 1019, log: "/Users/x/Library/Logs/SpareRoll/verify-2026-01-02-0304.txt"))
         XCTAssertEqual(parseVerifyLine("Loaded 1234 items from library."), .other)
     }
 }

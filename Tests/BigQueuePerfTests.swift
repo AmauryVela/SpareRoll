@@ -1,9 +1,9 @@
 import SwiftUI
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 /// Main-thread cost of a very large export queue over a very large library.
-/// Opt-in, it takes ~20 s and opens a window: `TEST_RUNNER_PERF=1 xcodebuild test ... -only-testing:PhotosTrackerTests/BigQueuePerfTests`.
+/// Opt-in, it takes ~20 s and opens a window: `TEST_RUNNER_PERF=1 xcodebuild test ... -only-testing:SpareRollTests/BigQueuePerfTests`.
 /// Never touches UserDefaults.standard: the test host shares the installed app's defaults (its live `exportQueue`).
 @MainActor
 final class BigQueuePerfTests: XCTestCase {
@@ -60,12 +60,12 @@ final class BigQueuePerfTests: XCTestCase {
 
         // Pieces of the runner's per-file work, outside any view.
         let firstQueued = wallMs { for _ in 0..<10 { _ = store.jobs.first(where: { $0.state == .queued }) } } / 10
-        let lookup = wallMs { for _ in 0..<10 { _ = store.items.firstIndex(where: { $0.id == "U115999" }) } } / 10
+        let lookup = wallMs { for _ in 0..<10 { _ = store.items.firstIndex(where: { $0.id == "U99999" }) } } / 10
         let didSet = wallMs { for k in 0..<5 { store.items[k].exportedAt = "t" } } / 5
         let patch = wallMs { for k in 0..<5 { var it = store.items[store.items.count - 1 - k]; it.exportedAt = "p"; store.replaceItem(it) } } / 5
-        let defaults = UserDefaults(suiteName: "PhotosTrackerPerfTests")!
+        let defaults = UserDefaults(suiteName: "SpareRollPerfTests")!
         let save = wallMs { for _ in 0..<5 { defaults.set(store.jobs.filter { !$0.isFinished }.map(\.id), forKey: "q") } } / 5
-        defaults.removePersistentDomain(forName: "PhotosTrackerPerfTests")
+        defaults.removePersistentDomain(forName: "SpareRollPerfTests")
         print("PERF per file: first queued \(String(format: "%.1f", firstQueued)) ms; items.firstIndex \(String(format: "%.1f", lookup)) ms; items didSet \(String(format: "%.1f", didSet)) ms; replaceItem \(String(format: "%.1f", patch)) ms; saveQueue \(String(format: "%.1f", save)) ms")
     }
 }

@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build
 xcodegen generate -q || exit 1
-xcodebuild test -project PhotosTracker.xcodeproj -scheme PhotosTracker -derivedDataPath build \
+xcodebuild test -project SpareRoll.xcodeproj -scheme SpareRoll -derivedDataPath build \
   -testLanguage en -testRegion US "$@" > build/test.log 2>&1
 status=$?
 grep -E "error:|: failed|\*\* TEST" build/test.log | sort -u

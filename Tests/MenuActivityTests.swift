@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class MenuActivityTests: XCTestCase {
     /// The menu bar icon is read in the App body: if it observed per-photo state, every Replace step re-ran the whole window

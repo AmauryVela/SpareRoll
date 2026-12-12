@@ -21,7 +21,7 @@ import threading
 import photos_tracker as pt  # same folder: reuses the path constants and load_db
 
 PROTOCOL = "2025-06-18"
-BUNDLE_ID = "com.amauryvela.PhotosTracker"
+BUNDLE_ID = "com.amauryvela.SpareRoll"
 APPLE_EPOCH = 978307200  # activity.json dates are seconds since 2001-01-01
 
 _cache = {"mtime": None, "db": {}}

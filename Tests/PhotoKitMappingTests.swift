@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class PhotoKitMappingTests: XCTestCase {
     private func res(_ role: ScanRole, _ name: String, _ size: Int64?, uti: String = "") -> ScanResource {

@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 /// Pure logic of the App Store build's in-process commands. Never calls PhotoKit: the scan is a fake.
 final class AppStoreCompleteTests: XCTestCase {

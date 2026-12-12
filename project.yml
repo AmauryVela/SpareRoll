@@ -1,4 +1,4 @@
-name: PhotosTracker
+name: SpareRoll
 options:
   bundleIdPrefix: com.amauryvela
   developmentLanguage: en
@@ -8,31 +8,55 @@ settings:
   base:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 targets:
-  PhotosTracker:
+  SpareRoll:
     type: application
     platform: macOS
     sources:
       - Sources
-      - path: scripts
+      # Only what the app runs; the release, lint and test scripts stay out of the bundle.
+      - path: scripts/photos.sh
         buildPhase: resources
+      - path: scripts/photos_tracker.py
+        buildPhase: resources
+      - path: scripts/photos_tracker_mcp.py
+        buildPhase: resources
+      - path: THIRD-PARTY-NOTICES.md
+        buildPhase: resources
+    dependencies:
+      - package: Sparkle
     info:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Spare Roll
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "0.83"
-        CFBundleVersion: "78"
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "81"
         NSPhotoLibraryUsageDescription: To download from iCloud and back up your photos and videos to the backup location.
         NSAppleEventsUsageDescription: To copy a photo's title, caption and keywords when it is replaced with its JPEG.
         NSLocalNetworkUsageDescription: To update your albums on your Immich server over your home network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         LSApplicationCategoryType: public.app-category.photography
+        NSHumanReadableCopyright: © 2026 Amaury Vela · MIT License
         ITSAppUsesNonExemptEncryption: false
+        SUFeedURL: https://github.com/AmauryVela/SpareRoll/releases/latest/download/appcast.xml
+        SUPublicEDKey: c6pheHEA19r7Ig4s1yn/JLhBodcqodi0JtBn2XR1QDs=  # owner public key; release.sh refuses to ship if this is ever the REPLACE_WITH placeholder again
+    postCompileScripts:
+      # The Mac App Store build must not contain Sparkle: the code is compiled out, and this drops the unused framework before signing.
+      - name: Remove Sparkle from App Store build
+        script: |
+          if [ "$CONFIGURATION" = "Release-AppStore" ]; then rm -rf "$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"; fi
+        basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.PhotosTracker
+        PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.SpareRoll
+        PRODUCT_NAME: Spare Roll
+        PRODUCT_MODULE_NAME: SpareRoll  # the .app name has a space, the Swift module can't
         SWIFT_EMIT_LOC_STRINGS: YES  # lets Xcode extract every String(localized:) and SwiftUI literal into Localizable.xcstrings
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         ENABLE_HARDENED_RUNTIME: NO
@@ -40,16 +64,18 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.PhotosTracker.debug  # tests host the Debug app: its own defaults domain, never the installed app's
-  PhotosTrackerTests:
+          PRODUCT_BUNDLE_IDENTIFIER: com.amauryvela.SpareRoll.debug  # tests host the Debug app: its own defaults domain, never the installed app's
+  SpareRollTests:
     type: bundle.unit-test
     platform: macOS
     sources: [Tests]
     dependencies:
-      - target: PhotosTracker
+      - target: SpareRoll
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Spare Roll.app/Contents/MacOS/Spare Roll  # the app name has a space
+        BUNDLE_LOADER: $(TEST_HOST)
 # Extra build configuration for the Mac App Store build (xcodebuild -configuration Release-AppStore). Settings in Config/AppStore.xcconfig.
 configs:
   Debug: debug
@@ -59,3 +85,10 @@ configFiles:
   Debug: Config/Base.xcconfig
   Release: Config/Base.xcconfig
   Release-AppStore: Config/AppStore.xcconfig
+schemes:
+  SpareRoll:
+    build:
+      targets:
+        SpareRoll: all
+    test:
+      targets: [SpareRollTests]

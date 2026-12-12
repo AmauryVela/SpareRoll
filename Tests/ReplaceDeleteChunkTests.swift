@@ -1,5 +1,5 @@
 import XCTest
-@testable import PhotosTracker
+@testable import SpareRoll
 
 final class ReplaceDeleteChunkTests: XCTestCase {
     private let ids = (0..<1863).map { "id\($0)" }

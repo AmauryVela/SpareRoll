@@ -895,36 +895,6 @@
         }
       }
     },
-    "0 = all. RAW files are always included. Applies on the next scan.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0 = todos. Los RAW siempre se incluyen. Se aplica en el siguiente escaneo."
-          }
-        }
-      }
-    },
-    "A Live Photo is backed up as two files with the same name: the photo and its short video. Importing both together brings it back as one Live Photo. Applies to new backups; files already backed up stay where they are.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una Live Photo se respalda como dos archivos con el mismo nombre: la foto y su video corto. Al importarlos juntos vuelve a ser una sola Live Photo. Se aplica a los respaldos nuevos; lo ya respaldado se queda donde está."
-          }
-        }
-      }
-    },
-    "A RAW + JPEG photo is backed up as both files with the same name (PHOTO1.JPG + PHOTO1.ARW). Pick another folder, even on another disk, to keep them apart. Applies to new backups.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una foto RAW + JPEG se respalda como los dos archivos con el mismo nombre (PHOTO1.JPG + PHOTO1.ARW). Elige otra carpeta, incluso en otro disco, para tenerlas aparte. Se aplica a los respaldos nuevos."
-          }
-        }
-      }
-    },
     "History": {
       "localizations": {
         "es": {
@@ -2295,16 +2265,6 @@
         }
       }
     },
-    "If iCloud refuses a download, the queue waits and retries that file up to 3 times (30, 60 and 90 s) instead of marking it failed. Off: it fails at once and you retry it with “Retry Failed”.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si iCloud rechaza una descarga, la cola espera y reintenta ese archivo hasta 3 veces (30, 60 y 90 s) en vez de marcarlo como fallido. Apagado: falla al instante y lo reintentas tú con «Reintentar fallidos»."
-          }
-        }
-      }
-    },
     "Importing the JPEG into Photos…": {
       "localizations": {
         "es": {
@@ -2945,16 +2905,6 @@
         }
       }
     },
-    "Photos from (MB)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotos desde (MB)"
-          }
-        }
-      }
-    },
     "Portrait": {
       "localizations": {
         "es": {
@@ -3365,16 +3315,6 @@
         }
       }
     },
-    "How many files download from iCloud and copy to the backup location at the same time. More can be faster, but a busy network disk or little free space on your Mac can slow it down. A change applies the next time the queue starts another file.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuántos archivos se descargan de iCloud y se copian a la ubicación del respaldo al mismo tiempo. Más puede ser más rápido, pero un disco de red ocupado o poco espacio libre en tu Mac pueden hacerlo más lento. Un cambio se aplica la próxima vez que la cola empieza otro archivo."
-          }
-        }
-      }
-    },
     "Allow the MCP server": {
       "localizations": {
         "es": {
@@ -3391,16 +3331,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Servidor MCP"
-          }
-        }
-      }
-    },
-    "Lets Claude or another MCP client on this Mac read your backup status and pause or resume the backup queue you started, through a private local socket. Off: the MCP server returns nothing and the app does not listen.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permite que Claude u otro cliente MCP en este Mac lea el estado de tu respaldo y pause o reanude la cola de respaldo que iniciaste, mediante un socket local privado. Desactivado: el servidor MCP no devuelve nada y la app no escucha."
           }
         }
       }
@@ -4067,16 +3997,6 @@
         }
       }
     },
-    "Tracks every photo and video so everything can be backed up. The list can get very large.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rastrea cada foto y video para poder respaldar todo. La lista puede llegar a ser muy grande."
-          }
-        }
-      }
-    },
     "Two Photos items point to the same file": {
       "localizations": {
         "es": {
@@ -4187,16 +4107,6 @@
         }
       }
     },
-    "Videos from (MB)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videos desde (MB)"
-          }
-        }
-      }
-    },
     "Videos of %lld MB or more, all photos, and all RAW files": {
       "localizations": {
         "es": {
@@ -4233,16 +4143,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lo que hicieron Reemplazar con JPEG y Eliminar de Fotos"
-          }
-        }
-      }
-    },
-    "Whole library": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toda la biblioteca"
           }
         }
       }
@@ -4383,16 +4283,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "… y %lld más en el informe"
-          }
-        }
-      }
-    },
-    "%@. Changing it copies what the new disk lacks, then points the app at it. The old disk is not changed.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@. Al cambiarlo se copia lo que falte en el disco nuevo y la app pasa a usarlo. El disco anterior no se modifica."
           }
         }
       }
@@ -4717,16 +4607,6 @@
         }
       }
     },
-    "Tags are top-level, named like Photos' media types (Selfies, RAW…). A tag you already have with the same name is reused, so its photos are kept in sync with Photos too. Turning it off stops updating the tags; it never removes them.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las etiquetas son de primer nivel y se llaman como los tipos de medio de Fotos (Selfies, RAW…). Si ya tienes una etiqueta con el mismo nombre, se reutiliza y sus fotos también se mantienen al día con Fotos. Al desactivarlo se dejan de actualizar las etiquetas; nunca se quitan."
-          }
-        }
-      }
-    },
     "Media type tags: %lld added · %lld removed": {
       "localizations": {
         "es": {
@@ -4763,16 +4643,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revisando etiquetas de tipo de medio…"
-          }
-        }
-      }
-    },
-    "Creates each iCloud album in Immich and adds its backed-up photos. It never removes anything, and a same-name album already in Immich just gets the photos added. Run it again after backing up or after Immich scans new files.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea cada álbum de iCloud en Immich y añade sus fotos respaldadas. Nunca quita nada, y si ya hay un álbum con el mismo nombre en Immich, solo se le añaden las fotos. Vuelve a ejecutarlo tras respaldar o tras un escaneo de Immich."
           }
         }
       }
@@ -4857,16 +4727,6 @@
         }
       }
     },
-    "Where Immich sees the backup location, if its path differs (for example /mnt/library). Empty = the same path. The API key is kept in the Keychain.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dónde ve Immich la ubicación del respaldo, si su ruta es distinta (por ejemplo /mnt/library). Vacío = la misma ruta. La clave de API se guarda en el Llavero."
-          }
-        }
-      }
-    },
     "Checking %@…": {
       "localizations": {
         "es": {
@@ -4913,16 +4773,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld h"
-          }
-        }
-      }
-    },
-    "Scans the Photos library while the app is open. It waits while a backup or another task is running.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanea la biblioteca de Fotos mientras la app está abierta. Espera mientras haya un respaldo u otra tarea en curso."
           }
         }
       }
@@ -5517,16 +5367,6 @@
         }
       }
     },
-    "When the backup location is a network share connected over Wi-Fi and a wired connection to the same server is available, asks to mount the share again over the wired one. The queue pauses meanwhile.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando la ubicación del respaldo es un recurso de red conectado por Wi-Fi y hay una conexión por cable al mismo servidor, pregunta si montarlo de nuevo por el cable. La cola se pausa mientras tanto."
-          }
-        }
-      }
-    },
     "Replace anyway (edits baked into the JPEG)": {
       "localizations": {
         "es": {
@@ -5693,16 +5533,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Añadidas al álbum “%1$@”: %2$lld. Re-apuntadas a otra copia: %3$lld. Sin tocar: %4$lld."
-          }
-        }
-      }
-    },
-    "Whenever the Mac is awake: scans Photos, then backs up everything that is waiting, one file at a time while the window is closed. It never replaces, deletes or trashes anything. You are notified only if files fail or the backup location can't be reached for 3 days.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando el Mac esté activo: escanea Fotos y luego respalda todo lo que falta, un archivo a la vez mientras la ventana está cerrada. Nunca reemplaza, borra ni envía nada a la papelera. Solo recibes un aviso si fallan archivos o la ubicación del respaldo no está disponible por 3 días."
           }
         }
       }
@@ -6003,16 +5833,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Etiquetar las fotos borradas de Fotos como «Deleted from Photos»"
-          }
-        }
-      }
-    },
-    "A top-level tag on photos backed up and then deleted from Photos (not the ones in the backup trash, nor replaced originals). It is removed if the photo comes back to Photos. Turning it off stops updating the tag; it never removes it.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una etiqueta de primer nivel en las fotos respaldadas y luego borradas de Fotos (no las de la papelera del respaldo ni los originales reemplazados). Se quita si la foto vuelve a Fotos. Si la desactivas, deja de actualizarse; nunca la quita."
           }
         }
       }
@@ -6577,16 +6397,6 @@
         }
       }
     },
-    "Copy Diagnostics puts the app version, macOS version, the type and free space of the backup location, and how many items are tracked and backed up on the clipboard. No file names or folder paths.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar diagnóstico pone en el portapapeles la versión de la app, la versión de macOS, el tipo y el espacio libre de la ubicación del respaldo, y cuántos elementos hay en seguimiento y respaldados. Sin nombres de archivo ni rutas de carpetas."
-          }
-        }
-      }
-    },
     "Deleted Photos": {
       "localizations": {
         "es": {
@@ -6613,16 +6423,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Archivos"
-          }
-        }
-      }
-    },
-    "Files at Once": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archivos a la vez"
           }
         }
       }
@@ -6773,16 +6573,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Time Machine"
-          }
-        }
-      }
-    },
-    "To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list is kept in ~/Library/Application Support/PhotosTracker and its error log in ~/Library/Logs/PhotosTracker; delete those folders to reset. Photos and Full Disk Access permissions can be removed in System Settings → Privacy & Security.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para desinstalar, cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados nunca se tocan. Su lista está en ~/Library/Application Support/PhotosTracker y su registro de errores en ~/Library/Logs/PhotosTracker; borra esas carpetas para reiniciar. Los permisos de Fotos y Acceso total al disco se quitan en Ajustes del Sistema → Privacidad y seguridad."
           }
         }
       }
@@ -7747,86 +7537,6 @@
         }
       }
     },
-    "Your library has %lld RAW photos": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Your library has %lld RAW photo"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Your library has %lld RAW photos"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Tu biblioteca tiene %lld foto RAW"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Tu biblioteca tiene %lld fotos RAW"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld RAW photos found": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld RAW photo found"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld RAW photos found"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld foto RAW encontrada"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld fotos RAW encontradas"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Photos shows a RAW + JPEG pair as one photo, but your camera saved two files: the JPEG and the RAW original for editing.": {
       "localizations": {
         "es": {
@@ -7867,26 +7577,6 @@
         }
       }
     },
-    "RAW status": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estado de RAW"
-          }
-        }
-      }
-    },
-    "Back Up saves both the RAW and the JPEG. Replace with JPEG (right-click a photo) can free iCloud space: the JPEG stays in Photos and the RAW stays on your backup. Nothing changes until you choose.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Respaldar guarda el RAW y el JPEG. Reemplazar con JPEG (clic derecho en una foto) puede liberar espacio en iCloud: el JPEG se queda en Fotos y el RAW queda en tu respaldo. Nada cambia hasta que tú lo decidas."
-          }
-        }
-      }
-    },
     "Quit and open Spare Roll again to apply it.": {
       "localizations": {
         "es": {
@@ -7913,16 +7603,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lee la lista de tu biblioteca con el acceso a Fotos. Suele tardar unos minutos."
-          }
-        }
-      }
-    },
-    "To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list and error log are kept in the app's container folder in ~/Library/Containers; delete that folder to reset. The Photos permission can be removed in System Settings → Privacy & Security.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para desinstalar, cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados nunca se tocan. Su lista y su registro de errores están en la carpeta contenedora de la app, en ~/Library/Containers; borra esa carpeta para empezar de cero. El permiso de Fotos se puede quitar en Ajustes del Sistema → Privacidad y seguridad."
           }
         }
       }
@@ -8213,6 +7893,530 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld archivos"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones…"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones automáticamente"
+          }
+        }
+      }
+    },
+    "Check Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar ahora"
+          }
+        }
+      }
+    },
+    "Spare Roll couldn't copy your list yet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spare Roll aún no pudo copiar tu lista"
+          }
+        }
+      }
+    },
+    "Nothing was changed or lost. It keeps using the list from Photos Tracker and tries again the next time you open it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se cambió ni se perdió nada. Sigue usando la lista de Photos Tracker y lo intenta de nuevo la próxima vez que la abras."
+          }
+        }
+      }
+    },
+    "Back up your iCloud Photos library to a drive, NAS or folder on your Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respalda tu biblioteca de Fotos de iCloud en un disco, un NAS o una carpeta de tu Mac."
+          }
+        }
+      }
+    },
+    "Made by Amaury Vela · [@amauryvela](https://github.com/AmauryVela)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho por Amaury Vela · [@amauryvela](https://github.com/AmauryVela)"
+          }
+        }
+      }
+    },
+    "[Source code and issues](https://github.com/AmauryVela/SpareRoll)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[Código fuente y problemas](https://github.com/AmauryVela/SpareRoll)"
+          }
+        }
+      }
+    },
+    "Privacy: your photos and list never leave your Mac, except to the backup location and Immich server you choose.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad: tus fotos y tu lista nunca salen de tu Mac, salvo hacia la ubicación del respaldo y el servidor Immich que elijas."
+          }
+        }
+      }
+    },
+    "Open-source licenses": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licencias de código abierto"
+          }
+        }
+      }
+    },
+    "Open source: ": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código abierto: "
+          }
+        }
+      }
+    },
+    "About Spare Roll": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de Spare Roll"
+          }
+        }
+      }
+    },
+    "We found %lld RAW + JPEG pairs": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontramos %lld pares RAW + JPEG"
+          }
+        }
+      }
+    },
+    "Keep both in Photos, back up both": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar ambos en Fotos, respaldar ambos"
+          }
+        }
+      }
+    },
+    "Decide later": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decidir después"
+          }
+        }
+      }
+    },
+    "You can change this any time in Settings, Backup, RAW + JPEG.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiarlo cuando quieras en Ajustes, Respaldo, RAW + JPEG."
+          }
+        }
+      }
+    },
+    "Open Backup Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de respaldo"
+          }
+        }
+      }
+    },
+    "What to Back Up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué respaldar"
+          }
+        }
+      }
+    },
+    "RAW files are always included. Applies on the next scan.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los archivos RAW siempre se incluyen. Se aplica en la próxima exploración."
+          }
+        }
+      }
+    },
+    "%@. Changing it copies what the new disk lacks.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Al cambiarla se copia lo que le falta al disco nuevo."
+          }
+        }
+      }
+    },
+    "Scans the Photos library while the app is open.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explora la biblioteca de Fotos mientras la app está abierta."
+          }
+        }
+      }
+    },
+    "Automatic backups never replace or delete anything.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los respaldos automáticos nunca reemplazan ni borran nada."
+          }
+        }
+      }
+    },
+    "A Live Photo is backed up as two files with the same name: the photo and its short video.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una Live Photo se respalda como dos archivos con el mismo nombre: la foto y su video corto."
+          }
+        }
+      }
+    },
+    "RAW Folder": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta RAW"
+          }
+        }
+      }
+    },
+    "A RAW + JPEG photo is backed up as both files with the same name (PHOTO1.JPG + PHOTO1.ARW).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una foto RAW + JPEG se respalda como ambos archivos con el mismo nombre (PHOTO1.JPG + PHOTO1.ARW)."
+          }
+        }
+      }
+    },
+    "Asks to reconnect a network share over a wired connection when one is available.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide reconectar un recurso de red por cable cuando hay una conexión por cable disponible."
+          }
+        }
+      }
+    },
+    "Where Immich sees the backup location, if its path differs (for example /mnt/library).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde ve Immich la ubicación del respaldo, si su ruta es distinta (por ejemplo /mnt/library)."
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permisos"
+          }
+        }
+      }
+    },
+    "Copy Required Permissions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar permisos necesarios"
+          }
+        }
+      }
+    },
+    "Tags are top-level, named like Photos' media types (Selfies, RAW…).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las etiquetas son de primer nivel, con los nombres de los tipos de medio de Fotos (Selfies, RAW…)."
+          }
+        }
+      }
+    },
+    "A top-level tag on photos backed up and then deleted from Photos.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una etiqueta de primer nivel en las fotos respaldadas y luego borradas de Fotos."
+          }
+        }
+      }
+    },
+    "Creates each iCloud album in Immich and adds its backed-up photos.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea cada álbum de iCloud en Immich y añade sus fotos respaldadas."
+          }
+        }
+      }
+    },
+    "Connection": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conexión"
+          }
+        }
+      }
+    },
+    "Disconnect Immich": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar Immich"
+          }
+        }
+      }
+    },
+    "Simultaneous Copies": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copias simultáneas"
+          }
+        }
+      }
+    },
+    "How many files download from iCloud and copy to the backup location at the same time.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuántos archivos se descargan de iCloud y se copian a la ubicación del respaldo a la vez."
+          }
+        }
+      }
+    },
+    "If iCloud refuses a download, the queue waits and retries that file up to 3 times.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si iCloud rechaza una descarga, la cola espera y reintenta ese archivo hasta 3 veces."
+          }
+        }
+      }
+    },
+    "Lets an MCP client on this Mac read your backup status and pause or resume the queue.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite que un cliente MCP en este Mac lea el estado del respaldo y pause o reanude la cola."
+          }
+        }
+      }
+    },
+    "Copies the app and macOS versions and item counts, never file names or folder paths.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia las versiones de la app y de macOS y los conteos, nunca nombres de archivo ni rutas."
+          }
+        }
+      }
+    },
+    "To uninstall, quit Spare Roll and drag it to the Trash. Backed-up files are never touched.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para desinstalar, cierra Spare Roll y arrástralo a la Papelera. Los archivos respaldados nunca se tocan."
+          }
+        }
+      }
+    },
+    "Your library has %lld RAW photos": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your library has %lld RAW photo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your library has %lld RAW photos"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu biblioteca tiene %lld foto RAW"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu biblioteca tiene %lld fotos RAW"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld RAW photos found": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld RAW photo found"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld RAW photos found"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foto RAW encontrada"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fotos RAW encontradas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Disconnect Immich?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desconectar Immich?"
+          }
+        }
+      }
+    },
+    "The saved API key is removed from this Mac and must be pasted again to reconnect.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave de API guardada se elimina de este Mac y hay que pegarla de nuevo para reconectar."
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
           }
         }
       }

@@ -195,7 +195,7 @@ extension Store {
                                          waitForTimeMachine: d.bool(forKey: autoBackupWaitTimeMachineKey), timeMachineRunning: timeMachineBusy))
     }
 
-    var menuInfoLine: String? { PhotosTracker.menuInfoLine(lastBackup: lastBackupFinished, lastSync: lastSync, now: Date()) }
+    var menuInfoLine: String? { SpareRoll.menuInfoLine(lastBackup: lastBackupFinished, lastSync: lastSync, now: Date()) }
 
     /// The menu bar icon, read in the App body: only run flags, never per-photo progress. Reading `menuActivity` there re-ran the
     /// App and the whole main window (toolbar included) on every Replace step and export job change: the toolbar flickered.

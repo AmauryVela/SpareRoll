@@ -113,16 +113,8 @@ struct Item: Codable, Identifiable, Hashable {
 let scriptsFolder = Bundle.main.resourceURL!
 /// Unit tests launch the app as host; they must never read or write the production DB.
 let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-/// Production DB, or a throwaway one under tests. Passed to the script as PHOTOS_TRACKER_DB so both always agree.
-/// A Debug run (Xcode) gets its own folder, so it can't be a second writer of the real DB or take over the real control socket.
-#if DEBUG
-private let dbFolder = "PhotosTracker-Debug"
-#else
-private let dbFolder = "PhotosTracker"
-#endif
-let dbURL = isRunningTests
-    ? FileManager.default.temporaryDirectory.appendingPathComponent("PhotosTrackerTests/heavy_photos_db.json")
-    : URL(fileURLWithPath: NSHomeDirectory() + "/Library/Application Support/\(dbFolder)/heavy_photos_db.json")
+/// Production DB, the Debug one, or a throwaway one under tests. Passed to the script as PHOTOS_TRACKER_DB so both always agree.
+let dbURL = launchMigration.dataFolder.appendingPathComponent("heavy_photos_db.json")
 /// Default sync thresholds (Settings → "Only large files"); one place so the script, Settings and the sync sheet agree.
 let defaultMinVideoMB = 200
 let defaultMinPhotoMB = 10
@@ -172,7 +164,7 @@ func loadActivity() -> [ActivityEntry] {
 }
 
 /// Every failed export is appended here (one line each), so errors survive clearing the queue or quitting.
-let errorLogURL = URL(fileURLWithPath: NSHomeDirectory() + "/Library/Logs/PhotosTracker/export-errors.log")
+let errorLogURL = launchMigration.logFolder.appendingPathComponent("export-errors.log")
 
 func logError(_ item: Item, _ message: String, _ error: Error?) {
     guard !isRunningTests else { return }
@@ -350,6 +342,8 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
     private(set) var sharedAlbums: [(name: String, count: Int)] = []
     private(set) var kinds: [String: Int] = [:]
     private(set) var rawCount = 0  // see RawDetection.swift
+    private(set) var rawPairCount = 0
+    var rawExplainerShown = false
     var jobs: [Job] = [] { didSet { activeCache = nil } }
     @ObservationIgnored private var activeCache: (changes: Int, jobs: [String: Job])?
     /// Queued and exporting jobs by uuid. Cached per job change: views ask several times per render and it walks every job.
@@ -382,6 +376,7 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
     var syncLoaded: Int?
     var syncResult: String?
     var syncError: AppError?
+    var migrationError: AppError?  // the old list couldn't be copied to Spare Roll's folder; the app keeps using the old one
     var syncLog: [String] = []
     private var runner: Task<Void, Never>?
     /// Paused queues stay paused across relaunches (the saved queue is shown but not started).
@@ -476,6 +471,7 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
             sharedAlbums = albumCounts(items, shared: true)
             kinds = kindCounts(items)
             rawCount = rawPhotoCount(items)
+            rawPairCount = rawPairs(items)
             trashCount = items.filter { $0.trashedAt != nil && $0.inLibrary == false }.count
             // Every sync stamps last_seen on all items still in Photos, so the newest one is the last sync time.
             lastSync = items.compactMap(\.lastSeen).max().flatMap(DateFormatter.dbLocal.date(from:))
@@ -1293,7 +1289,7 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
         proc.executableURL = URL(fileURLWithPath: "/bin/bash")
         // --lang goes right after the command so every status line comes out in the app's language.
         proc.arguments = [scriptsFolder.appendingPathComponent("photos.sh").path] + args.prefix(1) + ["--lang", scriptLanguage] + args.dropFirst()
-        proc.environment = ProcessInfo.processInfo.environment.merging(["PYTHONUNBUFFERED": "1", "PHOTOS_TRACKER_DB": dbURL.path]) { $1 }
+        proc.environment = ProcessInfo.processInfo.environment.merging(["PYTHONUNBUFFERED": "1", "PHOTOS_TRACKER_DB": dbURL.path, "PHOTOS_TRACKER_LOG_DIR": launchMigration.logFolder.path]) { $1 }
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = pipe

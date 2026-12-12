@@ -92,6 +92,7 @@ struct ContentView: View {
             table
         }
         .sheet(isPresented: $store.showOnboarding) { OnboardingSheet() }
+        .safeAreaInset(edge: .top) { if let problem = store.migrationError { ErrorCard(error: problem).padding([.horizontal, .top]) } }
         .sheet(isPresented: $store.showHelp) { HelpSheet() }
         .sheet(isPresented: $store.showWhatsNew) { WhatsNewSheet() }
         .task { await mainWindowShown(); windowShown = true }

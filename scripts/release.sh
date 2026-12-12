@@ -4,7 +4,7 @@
 #   TEAM_ID         10-character Apple Developer team ID (developer.apple.com > Membership)
 #   NOTARY_PROFILE  name given to `xcrun notarytool store-credentials` (credentials stay in the login keychain, never here)
 #   --dry-run       prints every step and runs nothing; the two variables may be unset
-# Output: build/release/SpareRoll-<version>.dmg and .dmg.sha256. Never installs anything and never touches the installed app.
+# Output: build/release/SpareRoll-<version>.dmg, .dmg.sha256 and appcast.xml (Sparkle; upload it as a release asset next to the DMG). Never installs anything and never touches the installed app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -36,9 +36,15 @@ archive=$out/$project.xcarchive
 exportdir=$out/export
 plist=$out/ExportOptions.plist
 identity="Developer ID Application"
+build_number=$(awk -F'"' '/CFBundleVersion/ {print $2; exit}' project.yml)
+[ -n "$build_number" ] || fail "cannot read CFBundleVersion from project.yml"
+repo_url=https://github.com/AmauryVela/SpareRoll
 
 if [ $dry = 0 ]; then
   step "Pre-flight"
+  ! grep -q 'SUPublicEDKey: REPLACE_WITH' project.yml || fail "SUPublicEDKey in project.yml is still the placeholder; generate the Sparkle key pair first (docs/RELEASE.md, step 5)."
+  sign_update=$(find ~/Library/Developer/Xcode/DerivedData -path '*artifacts/sparkle/Sparkle/bin/sign_update' 2>/dev/null | head -1)
+  [ -n "$sign_update" ] || fail "Sparkle's sign_update not found; resolve packages first (xcodegen generate && xcodebuild -resolvePackageDependencies -project $project.xcodeproj -scheme $project)."
   [ -z "$(git status --porcelain)" ] || fail "the working tree has uncommitted changes; release from a clean main."
   [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || fail "not on main."
   security find-identity -v -p codesigning | grep -q "$identity.*($TEAM_ID)" \
@@ -75,7 +81,6 @@ if [ $dry = 1 ]; then app="$exportdir/<App>.app"; else
   [ -n "$app" ] || fail "export produced no .app in $exportdir"
 fi
 name=$(basename "$app" .app | tr ' ' '-')
-# The product keeps its internal name; only the shipped DMG is branded.
 dmg=$out/SpareRoll-$version.dmg
 zip=$out/$name-notarize.zip
 
@@ -93,9 +98,9 @@ step "Build, sign, notarize and staple the DMG"
 stage=$out/dmg
 run rm -rf "$stage"
 run mkdir -p "$stage"
-run ditto "$app" "$stage/Spare Roll.app"
-run codesign --verify --deep --strict --verbose=2 "$stage/Spare Roll.app"
-run spctl --assess --type execute --verbose "$stage/Spare Roll.app"
+run ditto "$app" "$stage/$(basename "$app")"
+run codesign --verify --deep --strict --verbose=2 "$stage/$(basename "$app")"
+run spctl --assess --type execute --verbose "$stage/$(basename "$app")"
 run ln -s /Applications "$stage/Applications"
 run hdiutil create -volname "Spare Roll" -srcfolder "$stage" -ov -format UDZO "$dmg"
 run codesign --sign "$identity" --timestamp "$dmg"
@@ -106,6 +111,29 @@ run xcrun stapler validate "$dmg"
 step "Checksum"
 if [ $dry = 1 ]; then echo "    \$ shasum -a 256 $dmg > $dmg.sha256"; else
   (cd "$out" && shasum -a 256 "$(basename "$dmg")" > "$(basename "$dmg").sha256" && cat "$(basename "$dmg").sha256")
+fi
+
+step "Sparkle appcast (EdDSA signature from the login keychain)"
+if [ $dry = 1 ]; then echo "    \$ sign_update $dmg   ->   $out/appcast.xml"; else
+  sig=$("$sign_update" "$dmg")  # prints: sparkle:edSignature="..." length="..."
+  [ -n "$sig" ] || fail "sign_update produced nothing; is the Sparkle private key in the login keychain? (docs/RELEASE.md, step 5)"
+  cat > "$out/appcast.xml" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Spare Roll</title>
+    <item>
+      <title>Version $version</title>
+      <pubDate>$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')</pubDate>
+      <sparkle:version>$build_number</sparkle:version>
+      <sparkle:shortVersionString>$version</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <enclosure url="$repo_url/releases/download/v$version/$(basename "$dmg")" type="application/octet-stream" $sig/>
+    </item>
+  </channel>
+</rss>
+EOF
+  echo "    wrote $out/appcast.xml"
 fi
 
 step "Done: $dmg"
