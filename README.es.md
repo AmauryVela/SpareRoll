@@ -39,6 +39,10 @@ Spare Roll no recopila datos ni usa analíticas. Todo se queda en tu Mac y en el
 
 Cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados no se tocan. Su lista y registros están en `~/Library/Application Support/SpareRoll` y `~/Library/Logs/SpareRoll`.
 
+## Agradecimientos
+
+Spare Roll usa [Sparkle](https://sparkle-project.org) (para las actualizaciones de la app descargada) y llama a [osxphotos](https://github.com/RhetTbull/osxphotos) de Rhet Turnbull (se instala aparte, no viene incluido). Ambos tienen licencia MIT; ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Las licencias también están en la app: Acerca de → Licencias de código abierto.
+
 ## Contribuir y licencia
 
 Ver [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Licencia [MIT](LICENSE).

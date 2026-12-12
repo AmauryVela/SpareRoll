@@ -62,6 +62,10 @@ Quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its
 
 See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Security issues: [.github/SECURITY.md](.github/SECURITY.md).
 
+## Acknowledgments
+
+Spare Roll uses [Sparkle](https://sparkle-project.org) (for updates in the downloaded app) and calls [osxphotos](https://github.com/RhetTbull/osxphotos) by Rhet Turnbull (installed separately, not bundled). Both are MIT licensed; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The licenses are also in the app: About → Open-source licenses.
+
 ## License
 
 [MIT](LICENSE), Copyright (c) 2026 Amaury Vela.
