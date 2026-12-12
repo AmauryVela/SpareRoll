@@ -574,6 +574,8 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
         saveActivity()
     }
     private func saveActivity() {
+        // A new user's first run has no data folder yet; without it the write fails silently and the entry is lost.
+        try? FileManager.default.createDirectory(at: activityURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? JSONEncoder().encode(activity).write(to: activityURL, options: .atomic)
     }
     var verifyEnded: Date?
