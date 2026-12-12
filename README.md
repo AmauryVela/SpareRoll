@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.png"><img src="docs/icon-light.png" width="160" alt="Spare Roll icon"></picture></p>
+<p align="center"><img src="docs/icon-light.png" width="160" alt="Spare Roll icon"></p>
 
 <h1 align="center">Spare Roll</h1>
 
