@@ -4,7 +4,7 @@
 #   TEAM_ID         10-character Apple Developer team ID (developer.apple.com > Membership)
 #   NOTARY_PROFILE  name given to `xcrun notarytool store-credentials` (credentials stay in the login keychain, never here)
 #   --dry-run       prints every step and runs nothing; the two variables may be unset
-# Output: build/release/<App>-<version>.dmg and .dmg.sha256. Never installs anything and never touches the installed app.
+# Output: build/release/SpareRoll-<version>.dmg and .dmg.sha256. Never installs anything and never touches the installed app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -75,7 +75,8 @@ if [ $dry = 1 ]; then app="$exportdir/<App>.app"; else
   [ -n "$app" ] || fail "export produced no .app in $exportdir"
 fi
 name=$(basename "$app" .app | tr ' ' '-')
-dmg=$out/$name-$version.dmg
+# The product keeps its internal name; only the shipped DMG is branded.
+dmg=$out/SpareRoll-$version.dmg
 zip=$out/$name-notarize.zip
 
 step "Check the signature"
@@ -90,10 +91,13 @@ run spctl --assess --type execute --verbose "$app"
 
 step "Build, sign, notarize and staple the DMG"
 stage=$out/dmg
+run rm -rf "$stage"
 run mkdir -p "$stage"
-run ditto "$app" "$stage/$(basename "$app")"
+run ditto "$app" "$stage/Spare Roll.app"
+run codesign --verify --deep --strict --verbose=2 "$stage/Spare Roll.app"
+run spctl --assess --type execute --verbose "$stage/Spare Roll.app"
 run ln -s /Applications "$stage/Applications"
-run hdiutil create -volname "$(basename "$app" .app)" -srcfolder "$stage" -ov -format UDZO "$dmg"
+run hdiutil create -volname "Spare Roll" -srcfolder "$stage" -ov -format UDZO "$dmg"
 run codesign --sign "$identity" --timestamp "$dmg"
 run xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait
 run xcrun stapler staple "$dmg"

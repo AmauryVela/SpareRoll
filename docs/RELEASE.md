@@ -39,7 +39,7 @@ Follow the Publish steps in the site repo's README. The privacy and support URLs
    ```
    TEAM_ID=<TEAM_ID> NOTARY_PROFILE=spareroll-notary scripts/release.sh
    ```
-   It archives with the hardened runtime and `Config/DeveloperID.entitlements`, exports with Developer ID, notarizes and staples the app, builds the DMG, signs, notarizes and staples the DMG, and writes `build/release/<App>-<version>.dmg` plus `.dmg.sha256`. If notarization is rejected, get the log: `xcrun notarytool log <submission id> --keychain-profile spareroll-notary`.
+   It archives with the hardened runtime and `Config/DeveloperID.entitlements`, exports with Developer ID, notarizes and staples the app, builds the DMG, signs, notarizes and staples the DMG, and writes `build/release/SpareRoll-<version>.dmg` plus `.dmg.sha256` (volume and app inside the DMG are named "Spare Roll"). If notarization is rejected, get the log: `xcrun notarytool log <submission id> --keychain-profile spareroll-notary`.
 4. Test the DMG on a Mac that has never run the app, or at least from the Downloads folder (quarantined): `spctl -a -vv -t install <dmg>` should say "accepted, source=Notarized Developer ID". Open it, drag the app, launch. Do not test over the installed app while an export runs (see the safety rules in `.github/CONTRIBUTING.md`).
 5. Publish: tag `vX.Y`, create a GitHub Release with the DMG in this repo's Releases and link it from the landing page. Paste the checksum in the release notes.
 6. If Sparkle is adopted later: add the appcast step.
