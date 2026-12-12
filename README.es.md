@@ -1,4 +1,8 @@
-# Spare Roll
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.png"><img src="docs/icon-light.png" width="160" alt="Ícono de Spare Roll"></picture></p>
+
+<h1 align="center">Spare Roll</h1>
+
+<p align="center">Respalda tu biblioteca de Fotos de iCloud en un disco, NAS o carpeta tuya.</p>
 
 Spare Roll es una app de macOS que respalda los originales de tu biblioteca de Fotos (iCloud) en un disco, NAS o carpeta tuya, un archivo por elemento, y recuerda qué ya está guardado. El respaldo nunca borra nada de Fotos.
 

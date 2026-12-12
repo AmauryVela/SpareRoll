@@ -1,4 +1,8 @@
-# Spare Roll
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/icon-dark.png"><img src="docs/icon-light.png" width="160" alt="Spare Roll icon"></picture></p>
+
+<h1 align="center">Spare Roll</h1>
+
+<p align="center">Back up your iCloud Photos library to a disk, NAS or folder you own.</p>
 
 Spare Roll is a macOS app that backs up the original photos and videos of your Photos (iCloud) library to a disk, NAS share or folder you own, one file per item, and keeps track of what is already saved. Nothing is ever deleted from Photos by the backup.
 
