@@ -2,7 +2,7 @@ build/
 *.partial
 xcuserdata/
 .DS_Store
-PhotosTracker.xcodeproj/
+SpareRoll.xcodeproj/
 
 __pycache__/
 
