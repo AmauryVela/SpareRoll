@@ -99,6 +99,7 @@ func immichBatches<T>(_ a: [T], size: Int = immichBatchSize) -> [ArraySlice<T>] 
 struct ImmichProgress {
     var total: Int, done = 0
     private var shown = 0.0
+    init(total: Int) { self.total = total }
     mutating func advance(_ n: Int = 1) -> Double {
         done += n
         shown = max(shown, min(1, Double(done) / Double(max(total, 1))))

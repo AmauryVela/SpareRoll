@@ -432,10 +432,12 @@ extension Store {
             req.isHidden = old.isHidden
             #if APP_STORE
             // Title can't be written through PhotoKit; caption and keywords can, from macOS 27.
+            #if compiler(>=6.4)  // SDK 27 (Xcode 27); older SDKs lack the API, so caption and keywords are skipped
             if #available(macOS 27, *) {
                 req.caption = info.caption
                 info.keywords.forEach(req.addKeyword)
             }
+            #endif
             #endif
             guard let placeholder = req.placeholderForCreatedAsset else { return }
             created.id = placeholder.localIdentifier
@@ -541,12 +543,14 @@ struct ReplaceInfo: Equatable {
         self.keywords = keywords.filter { !$0.isEmpty }
     }
     init(of asset: PHAsset) {
+        #if compiler(>=6.4)  // SDK 27 (Xcode 27) only
         if #available(macOS 27, *) {
             let m = asset.extendedMetadata
             self.init(caption: m.caption, keywords: m.keywords)
-        } else {
-            self.init(caption: nil, keywords: [])
+            return
         }
+        #endif
+        self.init(caption: nil, keywords: [])
     }
 }
 
