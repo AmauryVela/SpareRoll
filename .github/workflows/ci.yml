@@ -17,14 +17,14 @@ jobs:
   lint:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: scripts/lint.sh
 
   test:
     # The app builds against the newest macOS SDK; use the newest runner and its newest Xcode.
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
       - run: brew install xcodegen
       # Unit tests use a throwaway DB and need no Photos access. CI has no signing certificate, so sign ad hoc.
