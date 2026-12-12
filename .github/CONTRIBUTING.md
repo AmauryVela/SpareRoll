@@ -14,7 +14,7 @@ The maintainer bumps `CFBundleShortVersionString` and `CFBundleVersion` in `proj
 
 ## Safety rules
 - Never commit real photo libraries, databases, logs or personal paths. Tests must use throwaway data and never touch the real database or Keychain.
-- Export never merges, dedupes, overwrites or deletes: every Photos item gets its own file. The app removes nothing from Photos on its own: only Replace with JPEG moves originals to Recently Deleted, after macOS asks.
+- Export never merges, dedupes, overwrites or deletes: every Photos item gets its own file. The app removes nothing from Photos on its own: only Replace with JPEG and Delete from Photos move items to Recently Deleted, and macOS asks first.
 - Don't quit or relaunch the app while an export is running when you test a local build.
 - Don't force-push `main`.
 - Screenshots in a PR show only the Spare Roll window.

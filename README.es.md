@@ -37,7 +37,7 @@ Spare Roll no recopila datos ni usa analíticas. Todo se queda en tu Mac y en el
 
 ## Desinstalar
 
-Cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados no se tocan. Su lista y registros están en `~/Library/Application Support/PhotosTracker` y `~/Library/Logs/PhotosTracker`.
+Cierra Spare Roll y arrástrala a la Papelera. Los archivos respaldados no se tocan. Su lista y registros están en `~/Library/Application Support/SpareRoll` y `~/Library/Logs/SpareRoll`.
 
 ## Contribuir y licencia
 

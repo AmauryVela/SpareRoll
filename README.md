@@ -23,7 +23,7 @@ List view and grid view of the main window.
 - Compare an old drive or folder against your backup to see what is already saved.
 - RAW + JPEG handling, including replacing a RAW-only photo with a JPEG.
 - Optional: sync your albums and tags to your own Immich server.
-- Optional: an MCP server so Claude or another MCP client can ask about your backup (read-only, off by default).
+- Optional: an MCP server so Claude or another MCP client can ask about your backup and pause or resume it (off by default).
 - English and Spanish.
 
 ## Requirements
@@ -56,7 +56,7 @@ Spare Roll collects no data and has no analytics. Everything stays on your Mac a
 
 ## Uninstall
 
-Quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list and logs live in `~/Library/Application Support/PhotosTracker` and `~/Library/Logs/PhotosTracker`; delete them if you want a clean slate.
+Quit Spare Roll and drag it to the Trash. Backed-up files are never touched. Its list and logs live in `~/Library/Application Support/SpareRoll` and `~/Library/Logs/SpareRoll`; delete them if you want a clean slate.
 
 ## Contributing
 
@@ -70,7 +70,7 @@ See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Security issues: [.githu
 
 `scripts/photos_tracker_mcp.py` is an [MCP](https://modelcontextprotocol.io) server (stdio, Python 3 standard library only, nothing to install). It lets Claude or any MCP client ask about your backup. It reads the tracker database, the activity log, the export error log and the app's settings, and writes nothing itself. The only actions are `pause_export` and `resume_export`: they send one JSON line (`{"cmd":"pause"}` or `resume`) to a Unix socket, `control.sock`, in the app's Application Support folder, which pauses or resumes the export queue you already started. The socket file is mode 0600 and the app also checks that the connecting process runs as your user, so only your own processes can reach it; web pages cannot. If the app isn't running the tools say so; they never launch it.
 
-**Off by default.** Turn it on in Photos Tracker → Settings → Advanced → MCP Server → "Allow the MCP server" (defaults key `mcpEnabled`). While it's off the app does not listen and every tool, read-only ones too, answers that the MCP server is turned off. Turning it on or off applies at once, no relaunch. They cannot start exports, add items, back up or delete anything, and they report the resulting paused state.
+**Off by default.** Turn it on in Spare Roll → Settings → Advanced → MCP Server → "Allow the MCP server" (defaults key `mcpEnabled`). While it's off the app does not listen and every tool, read-only ones too, answers that the MCP server is turned off. Turning it on or off applies at once, no relaunch. They cannot start exports, add items, back up or delete anything, and they report the resulting paused state.
 
 Tools:
 - `status`: export queue length, paused flag, whether the destination is reachable, last sync, totals (items, exported, pending, bytes).
@@ -106,4 +106,4 @@ Add it to Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_c
 }
 ```
 
-Once the app is installed, the script is bundled at `/Applications/PhotosTracker.app/Contents/Resources/photos_tracker_mcp.py`; use that path. Set `PHOTOS_TRACKER_DB` to read a different database (the socket is looked up next to it, or at `PHOTOS_TRACKER_CONTROL_SOCKET`).
+Once the app is installed, the script is bundled at `"/Applications/Spare Roll.app/Contents/Resources/photos_tracker_mcp.py"` (quote it: the name has a space); use that path. Set `PHOTOS_TRACKER_DB` to read a different database (the socket is looked up next to it, or at `PHOTOS_TRACKER_CONTROL_SOCKET`).
