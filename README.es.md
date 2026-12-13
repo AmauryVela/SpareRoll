@@ -33,7 +33,7 @@ scripts/lint.sh
 
 ## Privacidad
 
-Spare Roll no recopila datos ni usa analíticas. Todo se queda en tu Mac y en el destino de respaldo que elijas. El único tráfico de red es opcional: tu propio servidor Immich. El servidor MCP está desactivado por defecto.
+Spare Roll no recopila datos ni usa analíticas. Todo se queda en tu Mac y en el destino de respaldo que elijas. Tráfico de red: la búsqueda de actualizaciones (Sparkle lee el feed de releases en GitHub; puedes apagar la búsqueda automática) y, si lo configuras, tu propio servidor Immich. Opcional y desactivado por defecto: "Respaldar la lista en iCloud Drive" en Ajustes guarda una copia de la lista (no de tus fotos) en iCloud Drive > Spare Roll. El servidor MCP está desactivado por defecto.
 
 ## Desinstalar
 
