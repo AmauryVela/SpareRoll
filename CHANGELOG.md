@@ -2,6 +2,11 @@
 
 What each installed version changed. Newest first. Each version is a git tag (`vX.Y`).
 
+## v1.2 (2026-12-12)
+- Optional "Back up the list to iCloud Drive" in Settings > Backup: off for new users, on if you already had the iCloud copy. The iCloud Drive folder is now "Spare Roll", with the app icon.
+- History entries are saved on the very first run, before the data folder exists.
+- Builds with Xcode 26 as well as Xcode 27.
+
 ## v1.1 (2026-12-12)
 - Settings redesigned: Backup Location on top with Show in Finder, "What to Back Up" with separate photo and video size limits, Simultaneous Copies 1/2/4/8, RAW + JPEG choice, shorter footnotes.
 - RAW + JPEG sheet: "We found N RAW + JPEG pairs", keep both or decide later.

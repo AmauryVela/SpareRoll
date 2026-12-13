@@ -34,8 +34,8 @@ targets:
       properties:
         CFBundleDisplayName: Spare Roll
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "81"
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "82"
         NSPhotoLibraryUsageDescription: To download from iCloud and back up your photos and videos to the backup location.
         NSAppleEventsUsageDescription: To copy a photo's title, caption and keywords when it is replaced with its JPEG.
         NSLocalNetworkUsageDescription: To update your albums on your Immich server over your home network.

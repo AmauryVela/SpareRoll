@@ -3,7 +3,7 @@ Run: python3 tools/test_photos_tracker.py"""
 import datetime, json, os, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 script = os.path.join(here, "..", "scripts", "photos_tracker.py")
-icloud = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/Photos Tracker/heavy_photos_db.json")
+icloud = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/Spare Roll/heavy_photos_db.json")
 icloud_before = os.path.getmtime(icloud) if os.path.exists(icloud) else None
 
 with tempfile.TemporaryDirectory() as d:
@@ -485,6 +485,17 @@ assert set(pt.MSG["es"]) == set(pt.MSG["en"]), "every status line needs both lan
 
 icloud_after = os.path.getmtime(icloud) if os.path.exists(icloud) else None
 assert icloud_before == icloud_after, "a test DB must never be backed up to iCloud"
+# The iCloud copy happens only when the app's setting is on.
+with tempfile.TemporaryDirectory() as d:
+    pt.DB_PATH, pt.ICLOUD_BACKUP_DIR = os.path.join(d, "db.json"), os.path.join(d, "icloud")
+    open(pt.DB_PATH, "w").write("{}")
+    os.environ.pop("PHOTOS_TRACKER_ICLOUD_BACKUP", None)
+    pt.backup_to_icloud(force=True)
+    assert not os.path.exists(pt.ICLOUD_BACKUP_DIR), "setting off: no iCloud copy"
+    os.environ["PHOTOS_TRACKER_ICLOUD_BACKUP"] = "1"
+    pt.backup_to_icloud(force=True)
+    assert os.path.exists(os.path.join(pt.ICLOUD_BACKUP_DIR, "heavy_photos_db.json")), "setting on: copy made"
+    del os.environ["PHOTOS_TRACKER_ICLOUD_BACKUP"]
 # save_db must flush the data to disk before swapping it in.
 synced = []
 real_fsync = os.fsync
