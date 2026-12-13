@@ -15,6 +15,7 @@ struct SettingsView: View {
     #if !APP_STORE
     @AppStorage(mcpEnabledKey) private var mcpEnabled = false
     @AppStorage(offerFasterLinkKey) private var offerFasterLink = true
+    @AppStorage(ICloudListBackup.key) private var icloudListBackup = false
     #endif
     @AppStorage("autoRetry") private var autoRetry = false
     @AppStorage(maxConcurrentExportsKey) private var filesAtOnce = 3
@@ -215,6 +216,13 @@ struct SettingsView: View {
                 note("Asks to reconnect a network share over a wired connection when one is available.")
                 #endif
             }
+            #if !APP_STORE
+            Section("iCloud Drive") {
+                check("List Backup", "Back up the list to iCloud Drive", $icloudListBackup)
+                note("Keeps the latest copy plus one per day for 14 days, about 15 times the list size, in iCloud Drive > Spare Roll.")
+            }
+            .onAppear { icloudListBackup = ICloudListBackup.isOn() }  // settles the default for existing users before it is shown
+            #endif
         }
         .formStyle(.grouped)
     }

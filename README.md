@@ -52,7 +52,7 @@ The Xcode project is generated from `project.yml`. To sign with your own Apple t
 
 ## Privacy
 
-Spare Roll collects no data and has no analytics. Everything stays on your Mac and on the backup location you pick. The only network traffic is optional: your own Immich server if you set one up. The MCP server is off by default and only listens on a local socket for your own user.
+Spare Roll collects no data and has no analytics. Everything stays on your Mac and on the backup location you pick. Network traffic: the update check (Sparkle reads the release feed on GitHub; you can turn automatic checks off) and, if you set one up, your own Immich server. Optional and off by default: "Back up the list to iCloud Drive" in Settings keeps a copy of the list (not your photos) in iCloud Drive > Spare Roll. The MCP server is off by default and only listens on a local socket for your own user.
 
 ## Uninstall
 

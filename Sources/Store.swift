@@ -1291,7 +1291,12 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
         proc.executableURL = URL(fileURLWithPath: "/bin/bash")
         // --lang goes right after the command so every status line comes out in the app's language.
         proc.arguments = [scriptsFolder.appendingPathComponent("photos.sh").path] + args.prefix(1) + ["--lang", scriptLanguage] + args.dropFirst()
-        proc.environment = ProcessInfo.processInfo.environment.merging(["PYTHONUNBUFFERED": "1", "PHOTOS_TRACKER_DB": dbURL.path, "PHOTOS_TRACKER_LOG_DIR": launchMigration.logFolder.path]) { $1 }
+        var env = ["PYTHONUNBUFFERED": "1", "PHOTOS_TRACKER_DB": dbURL.path, "PHOTOS_TRACKER_LOG_DIR": launchMigration.logFolder.path]
+        if !isRunningTests, ICloudListBackup.isOn() {
+            ICloudListBackup.prepare(icon: NSApp.applicationIconImage)
+            env["PHOTOS_TRACKER_ICLOUD_BACKUP"] = "1"
+        }
+        proc.environment = ProcessInfo.processInfo.environment.merging(env) { $1 }
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = pipe

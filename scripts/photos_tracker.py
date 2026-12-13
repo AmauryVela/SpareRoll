@@ -24,8 +24,9 @@ DEFAULT_EXPORT_DEST = "/Volumes/Backup"
 PROD_DB_PATH = os.path.expanduser("~/Library/Application Support/SpareRoll/heavy_photos_db.json")
 # Tests point PHOTOS_TRACKER_DB at a throwaway DB so they never touch production.
 DB_PATH = os.environ.get("PHOTOS_TRACKER_DB") or PROD_DB_PATH
-# After every production save: latest copy + one per day (last 14) in iCloud Drive, in case the Mac's copy is lost or damaged.
-ICLOUD_BACKUP_DIR = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/Photos Tracker")
+# After every production save, only when the app's "Back up the list to iCloud Drive" setting is on (it passes PHOTOS_TRACKER_ICLOUD_BACKUP=1):
+# latest copy + one per day (last 14) in iCloud Drive, in case the Mac's copy is lost or damaged.
+ICLOUD_BACKUP_DIR = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/Spare Roll")
 ICLOUD_KEEP_DAILY = 14
 ICLOUD_MIN_INTERVAL_S = 600  # at most one copy per 10 min: with the whole library the DB is large and exports save it constantly
 VERIFY_LOG_DIR = os.environ.get("PHOTOS_TRACKER_LOG_DIR") or os.path.expanduser("~/Library/Logs/SpareRoll")  # tests use a temp folder
@@ -89,6 +90,8 @@ def save_db(db):
 
 def backup_to_icloud(force=False):
     import glob, shutil, time
+    if os.environ.get("PHOTOS_TRACKER_ICLOUD_BACKUP") != "1":
+        return
     try:
         os.makedirs(ICLOUD_BACKUP_DIR, exist_ok=True)
         latest = os.path.join(ICLOUD_BACKUP_DIR, "heavy_photos_db.json")

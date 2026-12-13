@@ -6457,6 +6457,46 @@
         }
       }
     },
+    "iCloud Drive": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive"
+          }
+        }
+      }
+    },
+    "List Backup": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respaldo de la lista"
+          }
+        }
+      }
+    },
+    "Back up the list to iCloud Drive": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respaldar la lista en iCloud Drive"
+          }
+        }
+      }
+    },
+    "Keeps the latest copy plus one per day for 14 days, about 15 times the list size, in iCloud Drive > Spare Roll.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda la copia más reciente y una por día durante 14 días, unas 15 veces el tamaño de la lista, en iCloud Drive > Spare Roll."
+          }
+        }
+      }
+    },
     "Network": {
       "localizations": {
         "es": {
