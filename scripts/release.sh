@@ -1,5 +1,5 @@
 #!/bin/bash
-# Developer ID release: archive -> export -> notarize -> staple -> signed DMG -> checksum. Steps in docs/RELEASE.md.
+# Developer ID release: archive -> export -> notarize -> staple -> signed DMG -> checksum.
 # usage: TEAM_ID=XXXXXXXXXX NOTARY_PROFILE=<keychain profile> scripts/release.sh [--dry-run]
 #   TEAM_ID         10-character Apple Developer team ID (developer.apple.com > Membership)
 #   NOTARY_PROFILE  name given to `xcrun notarytool store-credentials` (credentials stay in the login keychain, never here)
@@ -24,7 +24,7 @@ if [ $dry = 1 ]; then
   NOTARY_PROFILE=${NOTARY_PROFILE:-<NOTARY_PROFILE>}
 else
   [ -n "$TEAM_ID" ] || fail "TEAM_ID is not set (your 10-character Apple team ID, developer.apple.com > Membership)."
-  [ -n "$NOTARY_PROFILE" ] || fail "NOTARY_PROFILE is not set. Create one with: xcrun notarytool store-credentials <name> (docs/RELEASE.md, step 2)."
+  [ -n "$NOTARY_PROFILE" ] || fail "NOTARY_PROFILE is not set. Create one with: xcrun notarytool store-credentials <name>."
 fi
 
 # Names and version come from project.yml, so the bundle ID and product name can change without touching this script.
@@ -42,15 +42,15 @@ repo_url=https://github.com/AmauryVela/SpareRoll
 
 if [ $dry = 0 ]; then
   step "Pre-flight"
-  ! grep -q 'SUPublicEDKey: REPLACE_WITH' project.yml || fail "SUPublicEDKey in project.yml is still the placeholder; generate the Sparkle key pair first (docs/RELEASE.md, step 5)."
+  ! grep -q 'SUPublicEDKey: REPLACE_WITH' project.yml || fail "SUPublicEDKey in project.yml is still the placeholder; generate the Sparkle key pair first."
   sign_update=$(find ~/Library/Developer/Xcode/DerivedData -path '*artifacts/sparkle/Sparkle/bin/sign_update' 2>/dev/null | head -1)
   [ -n "$sign_update" ] || fail "Sparkle's sign_update not found; resolve packages first (xcodegen generate && xcodebuild -resolvePackageDependencies -project $project.xcodeproj -scheme $project)."
   [ -z "$(git status --porcelain)" ] || fail "the working tree has uncommitted changes; release from a clean main."
   [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || fail "not on main."
   security find-identity -v -p codesigning | grep -q "$identity.*($TEAM_ID)" \
-    || fail "no \"$identity\" certificate for team $TEAM_ID in the keychain (docs/RELEASE.md, step 1)."
+    || fail "no \"$identity\" certificate for team $TEAM_ID in the keychain."
   xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
-    || fail "notarytool cannot use the keychain profile \"$NOTARY_PROFILE\" (docs/RELEASE.md, step 2)."
+    || fail "notarytool cannot use the keychain profile \"$NOTARY_PROFILE\"."
 fi
 
 step "Archive Release ($project $version), Developer ID signed with the hardened runtime"
@@ -116,7 +116,7 @@ fi
 step "Sparkle appcast (EdDSA signature from the login keychain)"
 if [ $dry = 1 ]; then echo "    \$ sign_update $dmg   ->   $out/appcast.xml"; else
   sig=$("$sign_update" "$dmg")  # prints: sparkle:edSignature="..." length="..."
-  [ -n "$sig" ] || fail "sign_update produced nothing; is the Sparkle private key in the login keychain? (docs/RELEASE.md, step 5)"
+  [ -n "$sig" ] || fail "sign_update produced nothing; is the Sparkle private key in the login keychain?"
   cat > "$out/appcast.xml" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
