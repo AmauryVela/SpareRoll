@@ -379,7 +379,7 @@ extension Store {
         let data = files.data
         // Name choice and reservation under the shared lock, so a running export can't pick the same one.
         let final = try await offMainWrite {
-            reservedDestinations.withLock { planDestination(dir: dir, names: [name], claimable: false, expectedSize: 0, reserved: &$0) }
+            planDestination(dir: dir, names: [name], claimable: false, expectedSize: 0, reserved: reservedDestinations)
         }
         guard case .fresh(let urls) = final else { throw ExportError("") }
         var landed = urls[0]

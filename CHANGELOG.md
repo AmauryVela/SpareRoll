@@ -2,6 +2,9 @@
 
 What each installed version changed. Newest first. Each version is a git tag (`vX.Y`).
 
+## v1.4 (2026-12-23)
+- Backing up to a slow or stalled network share no longer freezes the whole app: the file-name reservation lock is no longer held while the share is being checked or renamed.
+
 ## v1.3 (2026-12-23)
 - "Open Immich Settings" on the Immich error card now opens Settings on the Immich tab, and Open Backup Settings and the menu bar Settings item open the window reliably.
 - Immich: optional "Away from home" server address (for example a Tailscale name). Syncing tries your home address first and falls back to it when you're away.

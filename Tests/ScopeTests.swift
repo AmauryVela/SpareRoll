@@ -1,4 +1,5 @@
 import XCTest
+import os
 @testable import SpareRoll
 
 final class ScopeTests: XCTestCase {
@@ -146,8 +147,8 @@ final class RawOnlySaveTests: XCTestCase {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         try Data("old".utf8).write(to: dir.appendingPathComponent("x.jpg"))
-        var reserved = Set<String>()
-        guard case .fresh(let urls) = planDestination(dir: dir, names: ["X.JPG"], claimable: false, expectedSize: 0, reserved: &reserved) else { return XCTFail() }
+        let reserved = OSAllocatedUnfairLock(initialState: Set<String>())
+        guard case .fresh(let urls) = planDestination(dir: dir, names: ["X.JPG"], claimable: false, expectedSize: 0, reserved: reserved) else { return XCTFail() }
         XCTAssertTrue(urls[0].lastPathComponent.contains("(1)") || FileManager.default.fileExists(atPath: dir.appendingPathComponent("X.JPG").path) == false)
         let partial = urls[0].appendingPathExtension("partial")
         let bytes = Data("new jpeg".utf8)
