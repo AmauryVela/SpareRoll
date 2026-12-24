@@ -1,4 +1,5 @@
 import XCTest
+import os
 @testable import SpareRoll
 
 final class ExportSafetyTests: XCTestCase {
@@ -10,9 +11,9 @@ final class ExportSafetyTests: XCTestCase {
 
     func testConcurrentJobsGetDifferentNames() throws {
         let dir = try tempDir()
-        var reserved = Set<String>()
-        let a = planDestination(dir: dir, names: ["IMG_1.HEIC", "IMG_1.MOV"], claimable: false, expectedSize: 1, reserved: &reserved)
-        let b = planDestination(dir: dir, names: ["IMG_1.HEIC", "IMG_1.MOV"], claimable: false, expectedSize: 1, reserved: &reserved)
+        let reserved = OSAllocatedUnfairLock(initialState: Set<String>())
+        let a = planDestination(dir: dir, names: ["IMG_1.HEIC", "IMG_1.MOV"], claimable: false, expectedSize: 1, reserved: reserved)
+        let b = planDestination(dir: dir, names: ["IMG_1.HEIC", "IMG_1.MOV"], claimable: false, expectedSize: 1, reserved: reserved)
         XCTAssertEqual(a, .fresh([dir.appendingPathComponent("IMG_1.HEIC"), dir.appendingPathComponent("IMG_1.MOV")]))
         XCTAssertEqual(b, .fresh([dir.appendingPathComponent("IMG_1 (1).HEIC"), dir.appendingPathComponent("IMG_1 (1).MOV")]))
     }
@@ -20,14 +21,14 @@ final class ExportSafetyTests: XCTestCase {
     /// The share is case-insensitive: a name another running job reserved in different case counts as taken (IMG_0002.JPG vs .jpg).
     func testReservedNamesCompareCaseInsensitively() throws {
         let dir = try tempDir()
-        var reserved = Set<String>()
-        _ = planDestination(dir: dir, names: ["IMG_0002.JPG"], claimable: false, expectedSize: 1, reserved: &reserved)
-        XCTAssertEqual(planDestination(dir: dir, names: ["IMG_0002.jpg"], claimable: false, expectedSize: 1, reserved: &reserved),
+        let reserved = OSAllocatedUnfairLock(initialState: Set<String>())
+        _ = planDestination(dir: dir, names: ["IMG_0002.JPG"], claimable: false, expectedSize: 1, reserved: reserved)
+        XCTAssertEqual(planDestination(dir: dir, names: ["IMG_0002.jpg"], claimable: false, expectedSize: 1, reserved: reserved),
                        .fresh([dir.appendingPathComponent("IMG_0002 (1).jpg")]))
         // shot: base and (1)...(3) taken in mixed case, new item arrives upper-case.
-        _ = planDestination(dir: dir, names: ["shot_1.jpg"], claimable: false, expectedSize: 1, reserved: &reserved)
-        for n in 1...3 { _ = planDestination(dir: dir, names: ["SHOT_1 (\(n)).JPG"], claimable: false, expectedSize: 1, reserved: &reserved) }
-        XCTAssertEqual(planDestination(dir: dir, names: ["shot_1.JPG"], claimable: false, expectedSize: 1, reserved: &reserved),
+        _ = planDestination(dir: dir, names: ["shot_1.jpg"], claimable: false, expectedSize: 1, reserved: reserved)
+        for n in 1...3 { _ = planDestination(dir: dir, names: ["SHOT_1 (\(n)).JPG"], claimable: false, expectedSize: 1, reserved: reserved) }
+        XCTAssertEqual(planDestination(dir: dir, names: ["shot_1.JPG"], claimable: false, expectedSize: 1, reserved: reserved),
                        .fresh([dir.appendingPathComponent("shot_1 (4).JPG")]))
     }
 
@@ -35,15 +36,54 @@ final class ExportSafetyTests: XCTestCase {
         let dir = try tempDir()
         let file = dir.appendingPathComponent("A.MOV")
         try Data(count: 10).write(to: file)
-        var reserved = Set<String>()
-        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 10, reserved: &reserved), .alreadyThere(file))
+        let reserved = OSAllocatedUnfairLock(initialState: Set<String>())
+        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 10, reserved: reserved), .alreadyThere(file))
         // A second item with the same name and size must not adopt the same file.
-        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 10, reserved: &reserved),
+        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 10, reserved: reserved),
                        .fresh([dir.appendingPathComponent("A (1).MOV")]))
         // Wrong size: never adopted.
-        reserved = []
-        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 11, reserved: &reserved),
+        reserved.withLock { $0 = [] }
+        XCTAssertEqual(planDestination(dir: dir, names: ["A.MOV"], claimable: true, expectedSize: 11, reserved: reserved),
                        .fresh([dir.appendingPathComponent("A (1).MOV")]))
+    }
+
+    /// A share that stalls inside a disk check must not stall anyone who only needs the reservation set (the main thread releases
+    /// names there when a job ends). Before the fix the stat ran with the lock held and this wait timed out.
+    private final class StallingFM: FileManager {
+        let entered = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        override func fileExists(atPath path: String) -> Bool { entered.signal(); release.wait(); return false }
+    }
+
+    func testSlowDiskCheckDoesNotHoldTheReservationLock() throws {
+        let dir = try tempDir(), reserved = OSAllocatedUnfairLock(initialState: Set<String>()), fm = StallingFM()
+        let planning = expectation(description: "planned")
+        DispatchQueue.global().async {
+            _ = planDestination(dir: dir, names: ["A.JPG"], claimable: false, expectedSize: 0, reserved: reserved, fm: fm)
+            planning.fulfill()
+        }
+        XCTAssertEqual(fm.entered.wait(timeout: .now() + 5), .success)  // the planner is now stuck in the "slow" check
+        let freed = expectation(description: "lock free")
+        DispatchQueue.global().async { reserved.withLock { $0.removeAll() }; freed.fulfill() }
+        wait(for: [freed], timeout: 2)
+        fm.release.signal()
+        wait(for: [planning], timeout: 5)
+    }
+
+    func testSlowRenameDoesNotHoldTheReservationLock() throws {
+        let reserved = OSAllocatedUnfairLock(initialState: Set<String>())
+        let entered = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        let probing = expectation(description: "probed")
+        DispatchQueue.global().async {
+            _ = try? probeSuffixes(dir: URL(fileURLWithPath: "/share"), names: ["A.JPG"], reserved: reserved,
+                                   move: { _, _ in entered.signal(); release.wait() }, undo: { _, _ in })
+            probing.fulfill()
+        }
+        XCTAssertEqual(entered.wait(timeout: .now() + 5), .success)
+        let freed = expectation(description: "lock free")
+        DispatchQueue.global().async { reserved.withLock { $0.removeAll() }; freed.fulfill() }
+        wait(for: [freed], timeout: 2)
+        release.signal()
+        wait(for: [probing], timeout: 5)
     }
 
     func testOnlyExistsErrorCountsAsNameTaken() {
@@ -54,8 +94,8 @@ final class ExportSafetyTests: XCTestCase {
     /// A fake share: names are case-insensitive, and a rename onto a taken name fails like the real one.
     private func probe(names: [String], taken: Set<String>, reserved: Set<String> = [], limit: Int = 1000) throws -> [String] {
         let dir = URL(fileURLWithPath: "/share")
-        var res = reserved
-        let urls = try probeSuffixes(dir: dir, names: names, reserved: &res, limit: limit, move: { _, url in
+        let res = OSAllocatedUnfairLock(initialState: reserved)
+        let urls = try probeSuffixes(dir: dir, names: names, reserved: res, limit: limit, move: { _, url in
             if taken.contains(url.lastPathComponent.lowercased()) { throw NSError(domain: NSCocoaErrorDomain, code: NSFileWriteFileExistsError) }
         }, undo: { _, _ in })
         return urls.map(\.lastPathComponent)

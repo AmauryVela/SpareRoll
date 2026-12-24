@@ -1059,16 +1059,16 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
             let abandoned = OSAllocatedUnfairLock(initialState: false)
             let planned = await offMain(timeout: 30, fallback: nil as Result<DestinationPlan, NSError>?) {
                 do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { return .failure(error as NSError) }
-                return reservedDestinations.withLock { reserved in
-                    let plan = planDestination(dir: dir, names: names, claimable: claimable, expectedSize: size, reserved: &reserved)
-                    // The job gave up while this waited: nobody will release these names, so don't keep them.
-                    // Limit: a plan that finishes in the same instant as the timeout can still leak its names; a relaunch clears them.
-                    if abandoned.withLock({ $0 }) {
-                        switch plan { case .alreadyThere(let f): reserved.remove(nameKey(f.path)); case .fresh(let u): reserved.subtract(u.map { nameKey($0.path) }) }
-                        return nil
-                    }
-                    return .success(plan)
+                let plan = planDestination(dir: dir, names: names, claimable: claimable, expectedSize: size, reserved: reservedDestinations)
+                // The job gave up while this waited: nobody will release these names, so don't keep them.
+                // Limit: a plan that finishes in the same instant as the timeout can still leak its names; a relaunch clears them.
+                if abandoned.withLock({ $0 }) {
+                    let keys: [String]
+                    switch plan { case .alreadyThere(let f): keys = [nameKey(f.path)]; case .fresh(let u): keys = u.map { nameKey($0.path) } }
+                    reservedDestinations.withLock { $0.subtract(keys) }
+                    return nil
                 }
+                return .success(plan)
             }
             guard let planned else {
                 abandoned.withLock { $0 = true }
@@ -1124,9 +1124,7 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
                 }
             } catch let e as StepError where isNameTaken(rootError(e)) {
                 let fresh = try await inStep(renameStep) { try await offMainWrite {
-                    try reservedDestinations.withLock { reserved in
-                        try probeSuffixes(dir: dir, names: names, reserved: &reserved, move: moveOne, undo: undoOne)
-                    }
+                    try probeSuffixes(dir: dir, names: names, reserved: reservedDestinations, move: moveOne, undo: undoOne)
                 } }
                 inFlightPartials.subtract(partials.map(\.path))
                 finals = fresh

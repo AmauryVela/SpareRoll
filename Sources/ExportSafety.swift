@@ -88,7 +88,7 @@ func offMainWrite<T>(_ work: @escaping () throws -> T) async throws -> T {
     }
 }
 
-/// `nameKey`s of destination paths that running jobs already own (chosen but maybe not on disk yet). Only touched under its lock.
+/// `nameKey`s of destination paths that running jobs already own (chosen but maybe not on disk yet). Hold its lock only for set operations, never across file I/O.
 let reservedDestinations = OSAllocatedUnfairLock(initialState: Set<String>())
 
 enum DestinationPlan: Equatable {
@@ -98,18 +98,34 @@ enum DestinationPlan: Equatable {
 
 /// Picks where a job writes and reserves the names so a concurrent job can't get the same ones.
 /// `claimable`: nothing owns the same-named file in the DB and the item has no companions (see `exportOne`).
+/// Disk checks run outside the lock: on a slow share one `stat` takes seconds, and the lock is also taken on the main thread
+/// (releasing names). The lock only ever covers a check-and-insert on the set.
 func planDestination(dir: URL, names: [String], claimable: Bool, expectedSize: Int64,
-                     reserved: inout Set<String>, fm: FileManager = .default) -> DestinationPlan {
+                     reserved: OSAllocatedUnfairLock<Set<String>>, fm: FileManager = .default) -> DestinationPlan {
     let existing = dir.appendingPathComponent(names[0])
     // A reserved name belongs to a running job (its fresh file, or one it is marking): never adopt it for another item.
-    if claimable, !reserved.contains(nameKey(existing.path)),
-       (try? fm.attributesOfItem(atPath: existing.path)[.size] as? NSNumber)?.int64Value == expectedSize {
-        reserved.insert(nameKey(existing.path))
+    if claimable, (try? fm.attributesOfItem(atPath: existing.path)[.size] as? NSNumber)?.int64Value == expectedSize,
+       reserved.withLock({ $0.insert(nameKey(existing.path)).inserted }) {
         return .alreadyThere(existing)
     }
-    let urls = uniqueDestinations(dir: dir, filenames: names, fm: fm, reserved: reserved)
-    reserved.formUnion(urls.map { nameKey($0.path) })
-    return .fresh(urls)
+    var n = 0
+    while true {
+        let urls = names.map { dir.appendingPathComponent(suffixedName($0, n)) }
+        n += 1
+        if urls.contains(where: { fm.fileExists(atPath: $0.path) }) { continue }
+        // Limit: a job that renamed and released a name between the disk check and here leaves a taken name chosen; the rename's own name-taken retry catches it.
+        if reserve(urls, in: reserved) { return .fresh(urls) }
+    }
+}
+
+/// Reserves all of `urls` at once unless any is already reserved. Tiny critical section, no I/O.
+private func reserve(_ urls: [URL], in reserved: OSAllocatedUnfairLock<Set<String>>) -> Bool {
+    let keys = urls.map { nameKey($0.path) }
+    return reserved.withLock { r in
+        if keys.contains(where: r.contains) { return false }
+        r.formUnion(keys)
+        return true
+    }
 }
 
 /// A rename that fails because the name exists (NSFileWriteFileExistsError).
@@ -131,17 +147,22 @@ func moveSetOrUndo(_ urls: [URL], move: (Int, URL) throws -> Void, undo: (Int, U
 let maxProbeSuffix = 1000
 
 /// Tries the names " (1)", " (2)"... (the whole set shares the suffix) by renaming for real, since the rename is the only
-/// trustworthy "is it free". Skips names a running job reserved, moves on at a name-taken error, and reserves what it lands on.
-func probeSuffixes(dir: URL, names: [String], reserved: inout Set<String>, limit: Int = maxProbeSuffix,
+/// trustworthy "is it free". Skips names a running job reserved, moves on at a name-taken error, and keeps the reservation of what it lands on.
+/// Each candidate is reserved before its rename and the rename runs outside the lock, so a slow share never blocks other jobs.
+func probeSuffixes(dir: URL, names: [String], reserved: OSAllocatedUnfairLock<Set<String>>, limit: Int = maxProbeSuffix,
                    move: (Int, URL) throws -> Void, undo: (Int, URL) -> Void) throws -> [URL] {
     for n in 1...limit {
         let urls = names.map { dir.appendingPathComponent(suffixedName($0, n)) }
-        if urls.contains(where: { reserved.contains(nameKey($0.path)) }) { continue }
+        guard reserve(urls, in: reserved) else { continue }
         do {
             try moveSetOrUndo(urls, move: move, undo: undo)
-            reserved.formUnion(urls.map { nameKey($0.path) })
             return urls
-        } catch let e as NSError where isNameTaken(e) { continue }
+        } catch {
+            let keys = urls.map { nameKey($0.path) }
+            reserved.withLock { $0.subtract(keys) }
+            if let e = error as NSError?, isNameTaken(e) { continue }
+            throw error
+        }
     }
     throw ExportError(String(localized: "No free name found after \(limit) tries for \(names[0])"))
 }
@@ -203,8 +224,6 @@ func renameIntoPlace(partial: URL, final: URL, taken: Date?) throws -> URL {
         try moveSetOrUndo([final], move: move, undo: undo)
         return final
     } catch let e as NSError where isNameTaken(e) {
-        return try reservedDestinations.withLock { reserved in
-            try probeSuffixes(dir: final.deletingLastPathComponent(), names: [final.lastPathComponent], reserved: &reserved, move: move, undo: undo)
-        }[0]
+        return try probeSuffixes(dir: final.deletingLastPathComponent(), names: [final.lastPathComponent], reserved: reservedDestinations, move: move, undo: undo)[0]
     }
 }
