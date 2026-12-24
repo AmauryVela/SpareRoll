@@ -60,8 +60,7 @@ struct RawExplainerSheet: View {
             Text("You can change this any time in Settings, Backup, RAW + JPEG.").font(.callout).foregroundStyle(.secondary)
             HStack {
                 Button("Open Backup Settings") {
-                    UserDefaults.standard.set("backup", forKey: "settingsTab")
-                    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                    store.showSettings(tab: "backup")
                     dismiss()
                 }.buttonStyle(.link)
                 Spacer()

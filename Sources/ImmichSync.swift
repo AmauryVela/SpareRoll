@@ -3,6 +3,7 @@ import Security
 import SwiftUI
 
 let immichURLKey = "immichURL"
+let immichAwayURLKey = "immichAwayURL"
 let immichRootKey = "immichRoot"
 let immichMediaTagsKey = "immichMediaTags"
 let immichDeletedTagKey = "immichDeletedTag"
@@ -249,6 +250,24 @@ private func immichRequest(_ base: String, _ key: String, _ method: String, _ pa
     if code == 401 { throw ImmichError(errorDescription: String(localized: "Immich refused the API key: check the API key."), status: 401) }
     guard (200..<300).contains(code) else { throw ImmichError(errorDescription: String(localized: "Immich answered with error \(code)."), status: code) }
     return data.isEmpty ? [:] : try JSONSerialization.jsonObject(with: data)  // 204 answers have no body
+}
+
+/// The address to sync with: home first, then the away one if set. With neither answering it returns home, so the usual
+/// "can't reach Immich" error shows.
+func immichPickBase(home: String, away: String, reachable: (String) async -> Bool) async -> String {
+    let away = away.trimmingCharacters(in: .whitespaces)
+    if away.isEmpty || home.isEmpty { return home }
+    if await reachable(home) { return home }
+    return await reachable(away) ? away : home
+}
+
+/// Immich's unauthenticated ping, with a short timeout so a missing home network doesn't stall the sync.
+func immichPing(_ base: String) async -> Bool {
+    guard let url = URL(string: base.trimmingCharacters(in: CharacterSet(charactersIn: "/ ")) + "/api/server/ping") else { return false }
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 4
+    guard let (_, response) = try? await URLSession.shared.data(for: request) else { return false }
+    return (response as? HTTPURLResponse)?.statusCode == 200
 }
 
 /// True when 90% or more of the exported items are missing in Immich: almost always a wrong path or an unfinished scan.
@@ -515,9 +534,9 @@ extension Store {
     /// Settings → Immich → Sync Albums to Immich. Re-runnable: albums and favorites follow Photos, but only for assets that map to a tracker item.
     @discardableResult func syncAlbumsToImmich(automatic: Bool = false, note: String? = nil) -> Task<Void, Never>? {
         let defaults = UserDefaults.standard
-        let base = defaults.string(forKey: immichURLKey) ?? "", key = immichAPIKey()
+        let home = defaults.string(forKey: immichURLKey) ?? "", away = defaults.string(forKey: immichAwayURLKey) ?? "", key = immichAPIKey()
         guard !immichSyncing, !replacing else { return nil }
-        guard !base.isEmpty, !key.isEmpty else { if !automatic { status = String(localized: "Enter the Immich server URL and API key in Settings.") }; return nil }
+        guard !home.isEmpty, !key.isEmpty else { if !automatic { status = String(localized: "Enter the Immich server URL and API key in Settings.") }; return nil }
         let snapshot = items, root = exportRoot.path, immichRoot = defaults.string(forKey: immichRootKey) ?? ""
         let mediaTagsOn = defaults.object(forKey: immichMediaTagsKey) as? Bool ?? true
         let deletedTagOn = defaults.object(forKey: immichDeletedTagKey) as? Bool ?? true
@@ -532,6 +551,7 @@ extension Store {
             let title = automatic ? String(localized: "Automatic Immich update") : String(localized: "Update Immich")
             var summary: String, lines: [String] = [], hint: String?, ok = false, thrown: ImmichRow?, notFound: Int?
             do {
+                let base = await immichPickBase(home: home, away: away, reachable: immichPing)
                 let r = try await immichSync(snapshot, root: root, immichRoot: immichRoot, base: base, key: key, mediaTagsOn: mediaTagsOn, deletedTagOn: deletedTagOn) { event in await MainActor.run { self.immichApply(event) } }
                 summary = [String(localized: "Read \(r.read) assets from Immich"), String(localized: "\(r.created) albums created"), String(localized: "\(r.marked) favorites marked · \(r.unmarked) unmarked"), String(localized: "\(r.added) photos added"), String(localized: "\(r.removed) removed"), String(localized: "\(r.already) already there"),
                            String(localized: "Media type tags: \(r.tagsAdded) added · \(r.tagsRemoved) removed"),
@@ -579,7 +599,8 @@ extension Store {
     private func runImmichAuto() async {
         defer { if !Task.isCancelled { immichAutoTask = nil } }
         let d = UserDefaults.standard
-        let base = d.string(forKey: immichURLKey) ?? "", key = immichAPIKey()
+        let key = immichAPIKey()
+        let base = await immichPickBase(home: d.string(forKey: immichURLKey) ?? "", away: d.string(forKey: immichAwayURLKey) ?? "", reachable: immichPing)
         let immichRoot = d.string(forKey: immichRootKey) ?? ""
         let root = immichRoot.isEmpty ? exportRoot.path : immichRoot
         let note = await immichScanLibrary(base: base, key: key, root: root)

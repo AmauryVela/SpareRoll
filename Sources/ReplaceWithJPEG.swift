@@ -295,6 +295,10 @@ extension Store {
                     }
                 })
                 failed += outcome.failed.count + (outcome.cancelled.isEmpty ? 0 : 1)
+                #if APP_STORE
+                // Only the originals Photos confirmed; the scan here never marks deletions itself.
+                if !outcome.moved.isEmpty { _ = await runScript(["mark-deleted"] + outcome.moved, onLine: { _ in }) }
+                #endif
                 let moved = String(localized: "Moved \(outcome.moved.count) originals to Recently Deleted. Empty it in Photos to free the iCloud space.")
                 if outcome.failed.isEmpty && outcome.cancelled.isEmpty {
                     replaceFinish = [moved, sharedNote].compactMap { $0 }.joined(separator: " ")

@@ -4,11 +4,12 @@ import Foundation
 /// Swift ports of the DB-writing commands of scripts/photos_tracker.py, same arguments, same status lines, same refusals.
 /// Only the App Store build calls them (`Store.runScript`); the Developer ID build keeps running the script. Each one reads
 /// the whole DB, changes it in memory, and saves once, and a refusal saves nothing, like the script.
-/// Still script-only: sync (replaced by the PhotoKit scan).
+/// Still script-only: sync (replaced by the PhotoKit scan). `mark-deleted` has no script twin: only the App Store build, whose scan
+/// never marks deletions, uses it (the script's sync finds them by itself).
 enum TrackerCommands {
     static let ported: Set<String> = ["mark-exported", "mark-exported-batch", "mark-replaced", "mark-replaced-batch", "mark-to-delete", "keep-raw",
                                       "unmark-exported", "trash-ssd", "restore-ssd", "purge-trash", "forget", "relink", "move-folder",
-                                      "verify", "compare-folder"]
+                                      "verify", "compare-folder", "mark-deleted"]
 
     /// The status lines of one run: kept for the caller, and handed to `emit` as they appear (verify takes minutes).
     final class Output {
@@ -103,6 +104,19 @@ enum TrackerCommands {
             if done > 0 { try db.save() }  // always record what moved, even when a later item failed
             try failIf(failure, done, ids.count)
             out.add(say("unmarked", lang, ["n": "\(ids.count)"]))
+        case "mark-deleted":
+            // Ids Photos just confirmed deleted: the same two fields a sync writes for an item that left the library.
+            let now = timestamp()
+            var n = 0
+            for id in try uuids(args) {
+                guard var e = db.items[id], !e.isEmpty, !isFalse(e["in_library"]) else { continue }
+                e["in_library"] = false
+                e["deleted_at"] = now
+                db.items[id] = e
+                n += 1
+            }
+            if n > 0 { try db.save() }
+            out.add("Marked \(n) as deleted from Photos.")
         case "forget":
             let ids = try uuids(args)
             for id in ids {

@@ -34,20 +34,24 @@ targets:
       properties:
         CFBundleDisplayName: Spare Roll
         CFBundleDevelopmentRegion: en
-        CFBundleShortVersionString: "1.2"
-        CFBundleVersion: "82"
+        CFBundleShortVersionString: "1.3"
+        CFBundleVersion: "83"
         NSPhotoLibraryUsageDescription: To download from iCloud and back up your photos and videos to the backup location.
         NSAppleEventsUsageDescription: To copy a photo's title, caption and keywords when it is replaced with its JPEG.
         NSLocalNetworkUsageDescription: To update your albums on your Immich server over your home network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
         LSApplicationCategoryType: public.app-category.photography
         NSHumanReadableCopyright: © 2026 Amaury Vela · MIT License
         ITSAppUsesNonExemptEncryption: false
         SUFeedURL: https://github.com/AmauryVela/SpareRoll/releases/latest/download/appcast.xml
         SUPublicEDKey: c6pheHEA19r7Ig4s1yn/JLhBodcqodi0JtBn2XR1QDs=  # owner public key; release.sh refuses to ship if this is ever the REPLACE_WITH placeholder again
-    postCompileScripts:
-      # The Mac App Store build must not contain Sparkle: the code is compiled out, and this drops the unused framework before signing.
+    postBuildScripts:
+      # The Mac App Store build must not contain Sparkle: the code is compiled out. Runs after package embedding, and before signing, so the unused framework is gone for Archive too.
       - name: Remove Sparkle from App Store build
         script: |
           if [ "$CONFIGURATION" = "Release-AppStore" ]; then rm -rf "$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"; fi
@@ -86,6 +90,14 @@ configFiles:
   Release: Config/Base.xcconfig
   Release-AppStore: Config/AppStore.xcconfig
 schemes:
+  SpareRoll-AppStore:
+    build:
+      targets:
+        SpareRoll: all
+    run:
+      config: Release-AppStore
+    archive:
+      config: Release-AppStore
   SpareRoll:
     build:
       targets:

@@ -2,6 +2,10 @@
 
 What each installed version changed. Newest first. Each version is a git tag (`vX.Y`).
 
+## v1.3 (2026-12-23)
+- "Open Immich Settings" on the Immich error card now opens Settings on the Immich tab, and Open Backup Settings and the menu bar Settings item open the window reliably.
+- Immich: optional "Away from home" server address (for example a Tailscale name). Syncing tries your home address first and falls back to it when you're away.
+
 ## v1.2 (2026-12-12)
 - Optional "Back up the list to iCloud Drive" in Settings > Backup: off for new users, on if you already had the iCloud copy. The iCloud Drive folder is now "Spare Roll", with the app icon.
 - History entries are saved on the very first run, before the data folder exists.

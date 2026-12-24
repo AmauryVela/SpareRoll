@@ -51,4 +51,14 @@ final class PhotoKitMappingTests: XCTestCase {
         XCTAssertTrue(text.contains("size_bytes: 1"))
         XCTAssertTrue(text.contains("A db=100 scan=99"))
     }
+
+    func testUnknownSizeKeepsOldSizeAndPassesThreshold() {
+        let shared = ScanAsset(localIdentifier: "S/L0/001", isVideo: false, inSharedAlbum: true, resources: [res(.photo, "S.JPG", nil)])
+        let t = SyncThresholds(videoBytes: 200 << 20, photoBytes: 10 << 20)
+        XCTAssertTrue(passesThreshold(scanRecord(shared, now: "n"), t))
+        let m = mergeScan([scanRecord(shared, now: "n")], into: ["S": ["uuid": "S", "size_bytes": 123]], now: "n", thresholds: t)
+        XCTAssertEqual((m.db["S"]?["size_bytes"] as? NSNumber)?.int64Value, 123)
+        let fresh = mergeScan([scanRecord(shared, now: "n")], into: [:], now: "n", thresholds: t)
+        XCTAssertEqual((fresh.db["S"]?["size_bytes"] as? NSNumber)?.int64Value, 0)  // new item: 0 shows "—"
+    }
 }

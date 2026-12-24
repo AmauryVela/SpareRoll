@@ -157,7 +157,7 @@ extension Store {
         case .connectLocation: Task { await reconnectBackupLocation() }
         case .chooseLocation:
             if let url = pickBackupFolder(startingAt: exportRoot) { changeBackupDisk(to: url) }
-        case .immichSettings: NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        case .immichSettings: showSettings(tab: "immich")
         case .systemSettings(let pane):
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
         }

@@ -16,6 +16,7 @@ func backUpCandidates(_ rows: [Item], active: [String: Job]) -> [Item] { rows.fi
 
 struct ContentView: View {
     @Environment(Store.self) private var store
+    @Environment(\.openSettings) private var openSettings
     @State private var selection = Set<String>()
     @State private var notice: String?
     /// Launch sheets wait for this: a sheet attached to a window that isn't on screen yet keeps the whole window hidden.
@@ -278,6 +279,7 @@ struct ContentView: View {
         .onChange(of: store.hasRaw, initial: true) { _, has in if store.loaded && !has && filter == "replaced" { filter = "pending" } }
         .onChange(of: store.rawExplainerDue, initial: true) { _, due in if due && windowShown { rawExplainer = true } }
         .onChange(of: windowShown) { _, shown in if shown && store.rawExplainerDue { rawExplainer = true } }
+        .onAppear { store.openSettingsWindow = { openSettings() } }
         .sheet(isPresented: Bindable(store).showVerifySheet) { VerifySheet() }
         .sheet(isPresented: Bindable(store).showActivity) { ActivitySheet() }
         .sheet(isPresented: Bindable(store).showStatistics) { StatisticsSheet() }
