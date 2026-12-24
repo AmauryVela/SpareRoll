@@ -2545,6 +2545,16 @@
         }
       }
     },
+    "Moved %lld to Recently Deleted in Photos.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld movidos a Eliminado recientemente en Fotos."
+          }
+        }
+      }
+    },
     "Moved %lld to Recently Deleted in Photos. Scan Photos to update the list.": {
       "localizations": {
         "es": {
@@ -4703,6 +4713,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leyendo la biblioteca de Immich… %lld"
+          }
+        }
+      }
+    },
+    "Away from home": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de casa"
+          }
+        }
+      }
+    },
+    "Optional: another address for this server, like a Tailscale address. Leave empty to sync only at home.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcional: otra dirección de este servidor, como una dirección de Tailscale. Déjala vacía para sincronizar solo en casa."
           }
         }
       }

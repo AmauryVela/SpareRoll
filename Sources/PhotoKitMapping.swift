@@ -88,6 +88,7 @@ struct SyncThresholds { var videoBytes: Int64 = 0, photoBytes: Int64 = 0 }
 /// Same rule as the script: videos and photos need their threshold, RAW files are always tracked.
 func passesThreshold(_ e: DBEntry, _ t: SyncThresholds) -> Bool {
     let size = (e["size_bytes"] as? NSNumber)?.int64Value ?? 0
+    if size == 0 { return true }  // unknown size (shared-album items have none via PhotoKit): tracked, never dropped on a guess
     if e["type"] as? String == "video" { return size >= t.videoBytes }
     if (e["kinds"] as? [String])?.contains("raw") == true { return true }
     return size >= t.photoBytes
@@ -108,7 +109,10 @@ func mergeScan(_ records: [DBEntry], into old: [String: DBEntry], now: String, t
         guard passesThreshold(r, thresholds) else { continue }
         var e = res.db[id] ?? [:]
         if res.db[id] == nil { res.added += 1 } else { res.updated += 1 }
+        let oldSize = (e["size_bytes"] as? NSNumber)?.int64Value ?? 0
         e.merge(r) { $1 }
+        // A scan size of 0 means unknown (Item needs the key, so it is written as 0): keep the stored real size.
+        if (r["size_bytes"] as? NSNumber)?.int64Value ?? 0 == 0, oldSize > 0 { e["size_bytes"] = oldSize }
         for key in ["raw_size", "live_video_size"] where r[key] == nil { e[key] = nil }
         if e["first_seen"] == nil { e["first_seen"] = now }
         if e["exported"] == nil { e["exported"] = false }

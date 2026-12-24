@@ -36,6 +36,19 @@ final class AppStoreCompleteTests: XCTestCase {
         XCTAssertEqual(saved["GONE"]?["in_library"] as? Bool, true)
     }
 
+    func testMarkDeletedRecordsOnlyTheGivenIdsLikeASync() throws {
+        let db = try tempDir().appendingPathComponent("db.json")
+        let items: [String: Any] = ["A": ["uuid": "A", "in_library": true], "B": ["uuid": "B", "in_library": true]]
+        try JSONSerialization.data(withJSONObject: items).write(to: db)
+        let r = TrackerCommands.run(["mark-deleted", "A", "NOPE"], dbURL: db, lang: "en")
+        XCTAssertEqual(r?.code, 0)
+        let saved = try TrackerDB.load(db).items
+        XCTAssertEqual(saved["A"]?["in_library"] as? Bool, false)
+        XCTAssertNotNil(saved["A"]?["deleted_at"] as? String)
+        XCTAssertEqual(saved["B"]?["in_library"] as? Bool, true, "ids Photos didn't delete stay listed")
+        XCTAssertNil(saved["NOPE"])
+    }
+
     func testCancelledSyncAndFailedScanLeaveTheDBAlone() throws {
         let db = try tempDir().appendingPathComponent("db.json")
         let flag = CancelFlag()

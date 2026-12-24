@@ -24,6 +24,7 @@ struct SettingsView: View {
     @AppStorage(rawChoiceKey) private var rawChoice = "both"
     @AppStorage(exportRootKey) private var exportDest = defaultExportRoot
     @AppStorage(immichURLKey) private var immichURL = ""
+    @AppStorage(immichAwayURLKey) private var immichAwayURL = ""
     @AppStorage(immichRootKey) private var immichRoot = ""
     @AppStorage(immichMediaTagsKey) private var immichMediaTags = true
     @AppStorage(immichDeletedTagKey) private var immichDeletedTag = true
@@ -246,6 +247,8 @@ struct SettingsView: View {
         Form {
             Section("Server") {
                 TextField("Server URL", text: $immichURL, prompt: Text(verbatim: "http://nas.local:2283"))
+                TextField("Away from home", text: $immichAwayURL, prompt: Text(verbatim: "http://nas.tailnet.ts.net:2283"))
+                note("Optional: another address for this server, like a Tailscale address. Leave empty to sync only at home.")
                 SecureField("API key", text: $immichKey).onSubmit { setImmichAPIKey(immichKey) }
                 TextField("Path in Immich", text: $immichRoot, prompt: Text(verbatim: exportDest))
                 note("Where Immich sees the backup location, if its path differs (for example /mnt/library).")
@@ -289,7 +292,7 @@ struct SettingsView: View {
                     guard confirm(String(localized: "Disconnect Immich?"),
                                   String(localized: "The saved API key is removed from this Mac and must be pasted again to reconnect."),
                                   String(localized: "Disconnect")) else { return }
-                    immichURL = ""; immichRoot = ""; immichKey = ""
+                    immichURL = ""; immichAwayURL = ""; immichRoot = ""; immichKey = ""
                     setImmichAPIKey("")
                     immichSetUp = false
                 }

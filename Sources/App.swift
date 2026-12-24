@@ -155,6 +155,7 @@ struct AppCommands: Commands {
 
 struct MenuBarContent: View {
     @Environment(Store.self) private var store
+    @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
 
     private func show(_ action: () -> Void) {
@@ -173,7 +174,7 @@ struct MenuBarContent: View {
         Button("Scan Photos") { store.sync(quiet: true) }.disabled(!store.canScan)
         Divider()
         Button("Open Spare Roll") { show { openWindow(id: "main") } }
-        Button("Settings…") { show { NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) } }
+        Button("Settings…") { show { openSettings() } }
         Divider()
         Button("Quit Spare Roll") { NSApp.terminate(nil) }
     }

@@ -564,6 +564,15 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
     var showActivity = false
     var showStatistics = false
     var showTrash = false
+    /// Filled by the main window, which owns SwiftUI's openSettings action; the old showSettingsWindow: selector is ignored on macOS 14+.
+    @ObservationIgnored var openSettingsWindow: (() -> Void)?
+
+    /// Opens Settings, on `tab` when given ("general", "backup", "immich", "advanced").
+    func showSettings(tab: String? = nil) {
+        if let tab { UserDefaults.standard.set(tab, forKey: "settingsTab") }
+        NSApp.activate(ignoringOtherApps: true)
+        openSettingsWindow?()
+    }
 
     func logActivity(_ title: String, summary: String, symbol: String, _ lines: [String]) {
         activity.insert(ActivityEntry(date: .now, title: title, summary: summary, lines: lines, symbol: symbol), at: 0)
@@ -745,14 +754,29 @@ func exportFolder(isVideo: Bool, live: Bool, rawPair: Bool, fm: FileManager = .d
     }
 
     /// Moves the items to Photos' Recently Deleted (both files of a RAW+JPEG pair go together). macOS asks to confirm;
-    /// files on the SSD aren't touched. The next Sync marks them "Deleted from Photos".
+    /// files on the SSD aren't touched. The App Store build marks them "Deleted from Photos" right away; otherwise the next Sync does.
     func deleteFromPhotos(_ ids: [String]) {
+        #if APP_STORE
+        // The delete is recorded in the DB, and the DB has one writer at a time (same rule as export).
+        guard !replacing, !syncing, !verifying, runner == nil else {
+            status = String(localized: "Wait until the current backup, scan or check finishes, then try again.")
+            return
+        }
+        #endif
         let assets = PHAsset.fetchAssets(localIDs: ids.map { $0 + "/L0/001" })
         guard assets.count > 0 else { status = String(localized: "Not found in Photos (shared-album copies can't be deleted from here)"); return }
+        let found = (0..<assets.count).map { assets.object(at: $0).localIdentifier.replacingOccurrences(of: "/L0/001", with: "") }
         Task {
             do {
                 try await PHPhotoLibrary.shared().performChanges { PHAssetChangeRequest.deleteAssets(assets) }
+                #if APP_STORE
+                // The scan here never marks deletions, so record what Photos just deleted (only reached when it confirmed).
+                _ = await runScript(["mark-deleted"] + found, onLine: { _ in })
+                await load()
+                status = String(localized: "Moved \(assets.count) to Recently Deleted in Photos.")
+                #else
                 status = String(localized: "Moved \(assets.count) to Recently Deleted in Photos. Scan Photos to update the list.")
+                #endif
                 logActivity(String(localized: "Delete from Photos"), summary: String(localized: "\(assets.count) moved to Recently Deleted"), symbol: "trash",
                             ids.compactMap { byID[$0].map { "✓ " + $0.filename } })
             } catch {
